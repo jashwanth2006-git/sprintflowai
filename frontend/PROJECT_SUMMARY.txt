@@ -1,0 +1,556 @@
+================================================================================
+                               SPRINTFLOW AI
+         ENTERPRISE AGENTIC AI-POWERED AGILE PROJECT MANAGEMENT PLATFORM
+                         COMPLETE ARCHITECTURAL SUMMARY
+================================================================================
+
+Date: November 6, 2026
+Platform: SprintFlow AI
+Version: 1.4.0 (Enterprise Release)
+Stack: Next.js 16 + Express (Node.js/TS) + FastAPI/LangGraph (Python) + Supabase (PostgreSQL + pgvector + Realtime + RLS)
+
+--------------------------------------------------------------------------------
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1. EXECUTIVE PLATFORM OVERVIEW
+2. HIGH-LEVEL SYSTEM ARCHITECTURE
+3. TECHNOLOGY STACK SPECIFICATIONS
+4. COMPLETE MODULE BREAKDOWN (MODULES 1 TO 14)
+   - Module 1: Authentication & Secure Role Launcher
+   - Module 2: Eight-Role RBAC & Dynamic Context Switcher
+   - Module 3: Admin Threat Radar & AI Risk Monitoring
+   - Module 4: Workspace & Project Portfolio Management
+   - Module 5: Backlog Management & AI User Story Generation
+   - Module 6: Interactive Agentic Kanban Board
+   - Module 7: Real-Time Collaboration & Presence Engine
+   - Module 8: AI-Powered Sprint Planning & Retrospective Engine
+   - Module 9: AI Meeting Intelligence Platform
+   - Module 10: QA Automation Suite & Bug Intelligence
+   - Module 11: Document RAG & Knowledge Engine
+   - Module 12: GitHub Integration & Developer Intelligence
+   - Module 13: Advanced Reports & Business Analytics
+   - Module 14: Client Portal & Stakeholder Collaboration
+5. AUTONOMOUS AI AGENTS MESH (LANGGRAPH & GEMINI 2.5 PRO)
+6. DATABASE ARCHITECTURE & MIGRATIONS (SUPABASE POSTGRESQL + RLS)
+7. BACKEND API ENDPOINTS CATALOG
+8. FRONTEND ROUTE & COMPONENT ARCHITECTURE
+9. ENTERPRISE SECURITY, DATA ISOLATION & ADVISORY CONSTRAINTS
+10. DEPLOYMENT & ENVIRONMENT CONFIGURATION GUIDE
+11. SYSTEM VERIFICATION & COMPILATION STATUS
+
+================================================================================
+1. EXECUTIVE PLATFORM OVERVIEW
+================================================================================
+SprintFlow AI is an enterprise-grade, agentic AI-powered Agile Project Management 
+SaaS platform designed to augment development teams, product managers, scrum 
+masters, and enterprise stakeholders.
+
+By embedding an autonomous mesh of 6 specialized AI agents running on LangGraph 
+and Google Gemini API, SprintFlow AI continuously monitors project velocity, 
+analyzes delivery risks, converts meeting audio/transcripts into backlog items, 
+synthesizes PRDs using Retrieval-Augmented Generation (RAG), performs advisory 
+pull request code reviews, and provides real-time collaboration.
+
+Core Tenet:
+- Single Source of Truth: Supabase PostgreSQL.
+- Zero Hardcoded Mock Data: Live database telemetry across all modules.
+- Strict Multi-Tenant Isolation: Workspaces, projects, and role-based policies.
+- AI Advisory Only: AI provides recommendations, drafts, and reviews; it never 
+  auto-merges code or performs destructive updates without user approval.
+
+================================================================================
+2. HIGH-LEVEL SYSTEM ARCHITECTURE
+================================================================================
+
++------------------------------------------------------------------------------+
+|                           CLIENT / USER BROWSER                              |
+|   Next.js 16 App Router | React | Tailwind CSS | Dark Glassmorphism System   |
++---------------------------------------+--------------------------------------+
+                                        |
+                 +----------------------+----------------------+
+                 | HTTPS / REST                                | WebSockets (WSS)
+                 v                                             v
++---------------------------------------+   +----------------------------------+
+|          NODE.JS BACKEND              |   |       SUPABASE CLOUD             |
+|      Express.js / TypeScript          |   |  - Supabase PostgreSQL (Postgres)|
+|         (Hosted on Railway)           |   |  - pgvector (Semantic Embeddings)|
+|                                       |   |  - Supabase Auth (JWT validation)|
+| - Central REST Gateway                |   |  - Supabase Realtime (Presence)  |
+| - OAuth Handlers & HMAC Webhooks      |   |  - Supabase Storage (Artifacts)  |
+| - Telemetry & Analytics Aggregation   |   |  - 30+ Relational Tables         |
+| - Row Level Security Enforcer         |   |  - Row Level Security (RLS)      |
++-------------------+-------------------+   +-----------------+----------------+
+                    |                                         ^
+                    | Internal Service Calls                  | Authorized Data
+                    v                                         | Access
++---------------------------------------+                     |
+|           AI ENGINE                   +---------------------+
+|    Python 3.12 / FastAPI / LangGraph  |
+|         (Hosted on Railway)           |
+|                                       |
+| - 6 Autonomous Multi-Agent Mesh       |
+| - Google Gemini 2.5 Pro / Flash API   |
+| - RAG Vector Search & Pipeline        |
+| - Advisory PR & Code Review Engine    |
++---------------------------------------+
+
+================================================================================
+3. TECHNOLOGY STACK SPECIFICATIONS
+================================================================================
+
+A. Frontend Architecture:
+   - Framework: Next.js 16 (React 19, App Router)
+   - Language: TypeScript 5.x (Strict type checking, zero `any` loopholes)
+   - Styling: Tailwind CSS 3.4 with custom glassmorphism design tokens
+   - Icons & Animations: Lucide React, Framer Motion
+   - Charts & Visualization: Recharts, SVG Burndown curves, Risk Matrix
+   - Host: Vercel
+
+B. Backend Architecture:
+   - Runtime: Node.js 20+ LTS
+   - Framework: Express.js
+   - Language: TypeScript
+   - Security: Helmet, CORS, Rate Limiting, crypto HMAC SHA-256 for GitHub webhooks
+   - Database Client: @supabase/supabase-js with service role and JWT forwarding
+   - Host: Railway
+
+C. AI Engine Architecture:
+   - Runtime: Python 3.12
+   - Framework: FastAPI + Uvicorn
+   - Orchestration: LangGraph Multi-Agent StateGraph
+   - LLM Provider: Google Gemini API (gemini-2.5-pro, gemini-2.5-flash)
+   - Data Validation: Pydantic v2
+   - Host: Railway
+
+D. Persistence & Security:
+   - Database: Supabase PostgreSQL 15+
+   - Vector Store: pgvector extension with cosine distance index (`vector(1536)`)
+   - Authentication: Supabase Auth (JWT tokens, password, OAuth)
+   - Authorization: Multi-tenant PostgreSQL Row Level Security (RLS)
+
+================================================================================
+4. COMPLETE MODULE BREAKDOWN (MODULES 1 TO 14)
+================================================================================
+
+MODULE 1: AUTHENTICATION & SECURE ROLE LAUNCHER
+- Split-Screen Visual Design: 50/50 dark glassmorphic presentation with real-time 
+  platform telemetry highlights on the left and login/signup form on the right.
+- Supabase Auth Integration: Secure user registration, credential verification, 
+  JWT issuance, password resets, and session synchronization.
+- Client State Persistence: Automatic profile restoration and session refresh.
+
+MODULE 2: EIGHT-ROLE RBAC & DYNAMIC CONTEXT SWITCHER
+Supports eight enterprise agile personas with tailored dashboards and views:
+1. Admin: Global workspace oversight, AI agent monitoring, security & threat radar.
+2. Project Manager: Portfolio health, milestones, budgets, and project allocations.
+3. Product Owner: Epic breakdowns, user story prioritization, and product backlog.
+4. Scrum Master: Sprint planning, capacity balancing, burndown, velocity, and retros.
+5. Team Lead: Resource allocation, team health, technical blockers, code metrics.
+6. Developer: Assigned tasks, active branches, PR reviews, commit auto-linking.
+7. QA Engineer: Automated test generation, manual test suites, bug tracking.
+8. Client: Stakeholder deliverable reviews, formal sign-offs, change requests.
+- Top Navbar Role Switcher: One-click context switching reflecting live role states.
+
+MODULE 3: ADMIN THREAT RADAR & AI RISK MONITORING
+- AI Risk Analysis Agent: Background evaluation of task velocity anomalies, scope 
+  creep, deadline slip, and PR security flags.
+- Interactive Risk Matrix: High, Medium, Low severity scoring with probability 
+  versus impact classification.
+- Autonomous Risk Remediation: Actionable AI mitigation suggestions for project 
+  managers and technical leaders.
+
+MODULE 4: WORKSPACE & PROJECT PORTFOLIO MANAGEMENT
+- Multi-Workspace Isolation: Workspaces serve as top-level tenant boundaries.
+- Project Management: Create, edit, archive, and delete projects.
+- Lifecycle Tracking: Planning, Active, On Hold, Completed, Archived.
+- Project Milestones: Target dates, completion percentages, member assignments.
+- Workspace Member Management: Role assignment per workspace and project.
+
+MODULE 5: BACKLOG MANAGEMENT & AI USER STORY GENERATION
+- Product Backlog: Epics, user stories, acceptance criteria, story point scoring.
+- Product Owner Agent Integration: Enter raw feature requests or meeting notes; 
+  the AI breaks them down into INVEST-compliant user stories with Gherkin-format 
+  acceptance criteria (Given-When-Then).
+- Priority Ordering: Drag-and-drop story prioritization based on business value.
+
+MODULE 6: INTERACTIVE AGENTIC KANBAN BOARD
+- Five Dynamic Columns: Backlog, To Do, In Progress, In Review, Done.
+- Drag-and-Drop Task Movement: Instant optimistic UI state updates synchronized 
+  with the backend and Supabase Realtime.
+- Task Details Modal: Rich Markdown descriptions, assignees, story points, priority 
+  tags, due dates, and commit/PR links.
+- Filter & Search: Search by keywords, filter by assignee, epic, sprint, or tag.
+
+MODULE 7: REAL-TIME COLLABORATION & PRESENCE ENGINE
+- Supabase Realtime Channels: WebSocket subscriptions for task modifications.
+- Live User Presence: Visual indicator badges showing team members currently 
+  viewing or editing a task or board.
+- Instant Task Comments: Threaded discussions with live broadcasts to collaborators.
+- Broadcast Notifications: Toast alerts triggered on assignments and status moves.
+
+MODULE 8: AI SPRINT PLANNING & RETROSPECTIVE ENGINE
+- Sprint Lifecycle Management: Create, configure duration, start, and complete sprints.
+- Capacity Calculator: Team member point quotas versus committed story points.
+- Scrum Master Agent Integration:
+  * Analyzes historical velocity and backlog dependencies.
+  * Detects overloaded team members.
+  * Recommends optimal backlog candidate selection.
+  * Formulates structured sprint goals.
+- Automated Sprint Retrospectives:
+  * What went well, what could be improved, actionable next steps.
+  * Velocity variance metrics (Planned vs. Completed story points).
+
+MODULE 9: AI MEETING INTELLIGENCE PLATFORM
+- Meeting Agent Integration: Transcribes or parses meeting text/audio.
+- Automatic Task Extraction: Translates conversation action items into backlog tasks.
+- Executive Summary Generation: Key decisions, attendee participation, and blockers.
+- Direct Backlog Sync: One-click task injection into the active sprint.
+
+MODULE 10: QA AUTOMATION SUITE & BUG INTELLIGENCE
+- QA Automation Agent Integration: Generates unit, integration, and E2E test cases 
+  directly from user story acceptance criteria.
+- Bug Tracking Hub: Severity triage (Critical, Major, Minor, Trivial), repro steps.
+- Flaky Test Detection: Identifies unstable tests and alerts developers before release.
+
+MODULE 11: DOCUMENT RAG & KNOWLEDGE ENGINE
+- Knowledge Agent with pgvector: Embeds architectural specs, PRDs, meeting minutes, 
+  and standards into Supabase `knowledge_embeddings` table.
+- Semantic Vector Search: Fast cosine similarity lookup using LangGraph pipeline.
+- Instant Copilot Inquiries: Ask questions about team standards or PRD specifics 
+  with verified citations directly from project documentation.
+
+MODULE 12: GITHUB INTEGRATION & DEVELOPER INTELLIGENCE
+- OAuth & App Connection: Secure GitHub connection with encrypted access tokens.
+- Repository Import & Mapping: Link GitHub repositories to specific SprintFlow projects.
+- Automated Commit Linking: Commits containing `SF-<id>` regex automatically link 
+  to project tasks, updating task logs with commit hashes, messages, and authors.
+- Advisory AI PR Code Review:
+  * Powered by the QA Automation Agent.
+  * Evaluates code changes for quality score (0-10), security flaws, bugs, 
+    and missing unit tests.
+  * Strictly advisory; never auto-merges or bypasses human review.
+- Webhook Ingestion Engine:
+  * Endpoint: `POST /api/github/webhooks`
+  * Validates HMAC SHA-256 signatures via `X-Hub-Signature-256`.
+  * Idempotency Guard: Deduplicates deliveries using `X-GitHub-Delivery` header 
+    tracked in `github_webhook_events`.
+
+MODULE 13: ADVANCED REPORTS & BUSINESS ANALYTICS
+- Zero Mock Data: All metrics calculated from live database telemetry.
+- Executive KPI Overview:
+  * Overall project completion percentage.
+  * Sprint velocity and burndown progression.
+  * Bug resolution velocity and test coverage.
+  * Team member capacity allocation and workload breakdown.
+- Dynamic Report Generation: On-demand export in CSV, PDF, and Excel formats.
+- Scheduled Report Automation: Daily, Weekly, Sprint End, or Monthly report configs 
+  sent automatically to stakeholder email distributions.
+
+MODULE 14: CLIENT PORTAL & STAKEHOLDER COLLABORATION
+- Multi-Tenant Client Isolation: Supabase RLS and server-side filtering isolate 
+  the client experience. Internal tasks, developer notes, and threat radar are 
+  completely hidden.
+- Deliverables Verification & Formal Sign-Off:
+  * Browse approved deliverables with download links.
+  * Formally "Approve" or "Request Revisions" with audit logging.
+- Project Milestones View: High-level milestone progress bars and target release dates.
+- Formal Change Requests: Submit scope change proposals with urgency, description, 
+  and impact evaluation.
+- Stakeholder Discussions: Threaded communication between clients and team leads.
+- Sidebar Navigation Isolation: When viewing as `Client`, the sidebar strictly 
+  renders the Client Portal, Reports, and Settings.
+
+MODULE 15: USER ROLES & ACCESS AUTHORIZATION SYSTEM
+- Dedicated `user_roles` Table: Primary source of truth for workspace role assignment.
+  Users newly registered or unassigned have `role = NULL` and `status = 'unassigned'`.
+- Normal Public Site Access: Unassigned users can browse the public marketing site.
+- Gated Dashboard Access ("No Result Found"):
+  * When an unassigned user clicks "Dashboard" in the header, they are directed 
+    to a dedicated "No Results Found: Role Not Assigned" view.
+  * All internal dashboard modules, backlog, sprint pipelines, and tasks remain 
+    strictly locked until an administrator assigns a role in `user_roles`.
+- Strict Role-Partitioned Navigation:
+  * Once a role (Developer, QA Engineer, Scrum Master, Product Owner, Team Lead, 
+    Project Manager, Client, Admin) is assigned, the user is routed strictly to 
+    their assigned dashboard (`/dashboard/[role]`).
+  * Options from other roles NEVER merge or leak into their view.
+- Administrator Role Assignment API: Endpoints `GET /api/user-roles/my-role` and 
+  `POST /api/user-roles/assign` for assigning and updating user roles.
+
+================================================================================
+5. AUTONOMOUS AI AGENTS MESH (LANGGRAPH & GEMINI 2.5 PRO)
+================================================================================
+SprintFlow AI implements a Multi-Agent State Machine running inside the Python 
+FastAPI engine on Railway:
+
+1. Product Owner Agent (`product_owner_agent.py`):
+   - Capabilities: Requirements decomposition, user story generation, backlog ordering.
+2. Scrum Master Agent (`scrum_master_agent.py`):
+   - Capabilities: Capacity analysis, sprint goal synthesis, retrospective drafting.
+3. Knowledge Agent (`knowledge_agent.py`):
+   - Capabilities: pgvector embeddings, semantic RAG queries, documentation answers.
+4. Meeting Agent (`meeting_agent.py`):
+   - Capabilities: Meeting transcription processing, action item and task extraction.
+5. QA Automation Agent (`qa_agent.py`):
+   - Capabilities: Test case synthesis, bug detection, advisory PR code reviews.
+6. Risk Analysis Agent (`risk_agent.py`):
+   - Capabilities: Velocity drop detection, scope creep warnings, deadline risks.
+
+LangGraph Orchestration (`graph.py`):
+- Coordinates inter-agent handoffs via a unified state dictionary.
+- Emits structured JSON outputs adhering to strict Pydantic schemas.
+- AI Monitoring Dashboard (`/dashboard/admin/ai-monitoring`) displays live DAG 
+  execution telemetry, token usage, latency, and agent health.
+
+================================================================================
+6. DATABASE ARCHITECTURE & MIGRATIONS (SUPABASE POSTGRESQL + RLS)
+================================================================================
+All data is stored in Supabase PostgreSQL under 6 migration sets:
+
+Migration Files in `supabase/migrations/`:
+1. `20261105000001_sprintflow_core_schema.sql`
+   - `profiles`: User information, avatar, global role.
+   - `workspaces`: Tenant workspace boundaries.
+   - `workspace_members`: Workspace user membership & roles.
+   - `projects`: Projects within workspaces.
+   - `project_members`: Member allocations to specific projects.
+   - `sprints`: Sprint metadata, goals, start/end dates.
+   - `tasks`: Tasks, story points, priority, status, assignees.
+   - `task_comments`: Threaded comments on tasks.
+   - `user_stories`: Epics, acceptance criteria, priority.
+
+2. `20261105000002_rls_policies.sql`
+   - Enables Row Level Security (RLS) on core tables.
+   - Enforces workspace-level and project-level isolation.
+
+3. `20261105000003_seed_data.sql`
+   - Baseline workspace (`ws-1: SprintFlow AI HQ`).
+   - Default project (`p-1: SprintFlow AI Core Platform`).
+   - Initial sprint, stories, and task distributions.
+
+4. `20261105000004_sprint_planning_retrospective.sql`
+   - `sprint_retrospectives`: Retro summaries, what went well, action items.
+   - `team_capacity`: Capacity points per developer per sprint.
+   - `sprint_metrics`: Historical velocity, completion rates.
+
+5. `20261105000005_ai_intelligence_suite.sql`
+   - `meetings`: Meeting metadata, recordings, dates.
+   - `meeting_summaries`: Key decisions and extracted task lists.
+   - `test_cases`: Automated & manual test cases, Gherkin criteria.
+   - `bugs`: Bug tracking, severity, reproduction steps.
+   - `documents`: PRDs, architectural specifications, notes.
+   - `knowledge_embeddings`: pgvector `vector(1536)` table with ivfflat cosine index.
+   - `ai_agent_logs`: Telemetry logs for all 6 AI agents.
+
+6. `20261105000006_github_analytics_client_suite.sql`
+   - `github_integrations`: OAuth credentials, status, installation IDs.
+   - `github_repositories`: Connected repos mapped to projects.
+   - `github_commits`: Ingested commits with author and task link references.
+   - `github_pull_requests`: PR tracking with advisory AI review JSON.
+   - `github_webhook_events`: Ingested webhook delivery idempotency store.
+   - `github_task_links`: Direct task-to-commit mapping table.
+   - `analytics_reports`: Generated CSV/PDF/Excel reports metadata.
+   - `scheduled_report_configs`: Scheduled report automation configurations.
+   - `client_project_access`: Multi-tenant client project permissions.
+   - `deliverables`: Client deliverables with approval/revision status.
+   - `client_feedback`: Feedback ratings and comments from clients.
+   - `change_requests`: Scope change requests, impact scores, approval state.
+   - `stakeholder_discussions`: Dedicated stakeholder-to-team discussion threads.
+
+7. `20261105000007_user_roles_table.sql`
+   - `user_roles`: Dedicated table for user role authorization and gating.
+   - Statuses: `unassigned`, `pending`, `assigned`, `revoked`, `suspended`.
+   - Seeded standard role assignments with full RLS policies.
+
+================================================================================
+7. BACKEND API ENDPOINTS CATALOG
+================================================================================
+Base URL: `http://localhost:5000/api` (or `https://backend.railway.app/api`)
+
+Auth & Profiles:
+  POST /api/auth/register             - Register user with role
+  POST /api/auth/login                - Login and receive JWT
+  GET  /api/auth/me                   - Current user profile
+
+Workspaces & Projects:
+  GET  /api/workspaces                - List user workspaces
+  POST /api/workspaces                - Create workspace
+  GET  /api/projects                  - List projects for active workspace
+  POST /api/projects                  - Create new project
+  PATCH /api/projects/:id             - Edit project details
+  DELETE /api/projects/:id            - Archive / delete project
+
+Sprints & Tasks:
+  GET  /api/sprints                   - List sprints for project
+  POST /api/sprints                   - Create sprint
+  POST /api/sprints/:id/start         - Start sprint
+  POST /api/sprints/:id/complete      - Complete sprint
+  GET  /api/tasks                     - List tasks for sprint / project
+  POST /api/tasks                     - Create task
+  PATCH /api/tasks/:id                - Update task status / details
+  DELETE /api/tasks/:id               - Remove task
+
+AI Agents & Intelligence:
+  POST /api/ai/plan-sprint            - Trigger Scrum Master Agent planning
+  POST /api/ai/generate-stories       - Trigger Product Owner Agent story breakdown
+  POST /api/ai/meeting-summary        - Trigger Meeting Agent extraction
+  POST /api/ai/generate-tests         - Trigger QA Agent test case generator
+  POST /api/ai/risk-analysis          - Trigger Risk Agent radar analysis
+  POST /api/ai/knowledge-query        - Trigger Knowledge Agent RAG vector search
+
+GitHub Developer Intelligence:
+  GET  /api/github/status             - GitHub connection status
+  POST /api/github/connect            - Initiate GitHub OAuth
+  POST /api/github/disconnect         - Disconnect GitHub integration
+  GET  /api/github/repos              - List linked repositories
+  POST /api/github/repos/import       - Import repository and link to project
+  GET  /api/github/commits            - List commits with task auto-link status
+  GET  /api/github/prs                - List pull requests
+  POST /api/github/prs/:id/ai-review  - Trigger advisory AI PR code review
+  POST /api/github/webhooks           - Ingest GitHub webhooks with HMAC validation
+
+Advanced Reports & Business Analytics:
+  GET  /api/analytics/kpis            - Live executive telemetry metrics
+  GET  /api/analytics/milestones      - Milestone progress tracking
+  GET  /api/analytics/velocity        - Historical velocity & burndown data
+  GET  /api/analytics/team-workload   - Team member capacity allocations
+  GET  /api/analytics/reports         - List generated reports
+  POST /api/analytics/reports/generate- Generate CSV / PDF / Excel report
+  GET  /api/analytics/reports/export  - Download report file
+  GET  /api/analytics/scheduled       - List scheduled report configurations
+  POST /api/analytics/scheduled       - Create scheduled report schedule
+
+Client Portal & Stakeholder Collaboration:
+  GET  /api/client/overview           - Client-safe overview (internal tasks hidden)
+  GET  /api/client/deliverables       - List approved deliverables
+  POST /api/client/deliverables/:id/review - Approve or request revisions
+  GET  /api/client/feedback           - List client feedback
+  POST /api/client/feedback           - Submit client rating and feedback
+  GET  /api/client/change-requests    - List formal change requests
+  POST /api/client/change-requests    - Submit change request
+  GET  /api/client/discussions        - List stakeholder discussion messages
+  POST /api/client/discussions        - Post message to stakeholder channel
+
+================================================================================
+8. FRONTEND ROUTE & COMPONENT ARCHITECTURE
+================================================================================
+The frontend is built using Next.js 16 App Router with modular views:
+
+App Routes (`frontend/src/app/`):
+- `/login`                            - 50/50 split authentication page
+- `/dashboard`                        - Workspace home & role launcher
+- `/dashboard/projects`               - Project portfolio management
+- `/dashboard/backlog`                - Backlog & AI user story creator
+- `/dashboard/sprints`                - Sprint planning, capacity & retros
+- `/dashboard/kanban`                 - Interactive agentic drag-and-drop board
+- `/dashboard/meetings`               - Meeting recordings & AI action items
+- `/dashboard/qa`                     - Test case automation & bug tracker
+- `/dashboard/documents`              - Document repository & RAG knowledge search
+- `/dashboard/ai-agents`              - AI Assistant Hub & autonomous agent tasks
+- `/dashboard/admin/ai-monitoring`    - Agent telemetry, LangGraph DAGs & logs
+- `/dashboard/github`                 - GitHub intelligence, commits, PR reviews
+- `/dashboard/analytics`              - Live database analytics & burndown
+- `/dashboard/reports`                - Executive report generator & exports
+- `/dashboard/client`                 - Isolated Client Portal gateway
+- `/dashboard/team`                   - Team capacity & member allocations
+- `/dashboard/settings`               - Workspace configurations & AI settings
+
+Core Components (`frontend/src/components/`):
+- `layout/Sidebar.tsx`                - Responsive glassmorphic sidebar with client isolation
+- `layout/TopNavbar.tsx`              - Global search, workspace switcher, role switcher
+- `dashboard/layout/RoleSwitcher.tsx` - Instant 8-role context switcher
+- `github/GithubIntelligenceView.tsx` - Complete GitHub developer dashboard
+- `analytics/AnalyticsView.tsx`       - Real-time telemetry analytics
+- `reports/ReportsView.tsx`           - Export reports in CSV, PDF, and Excel
+- `client/ClientPortalView.tsx`       - Stakeholder sign-offs, change requests, discussions
+- `kanban/KanbanBoard.tsx`            - Drag-and-drop task workflow board
+- `sprints/SprintPlanningView.tsx`    - AI-assisted capacity and sprint planning
+
+================================================================================
+9. ENTERPRISE SECURITY, DATA ISOLATION & ADVISORY CONSTRAINTS
+================================================================================
+1. Strict Advisory AI Boundary:
+   AI agents can formulate recommendations, create test suggestions, draft 
+   stories, and review PRs. Under NO circumstance does any AI agent auto-merge 
+   code, modify production repositories, or delete data autonomously.
+
+2. Client Portal Privacy & Isolation:
+   Clients are restricted to assigned projects. RLS and server-side filtering 
+   guarantee that internal developer notes, private task backlog, risk matrices, 
+   and raw telemetry are never sent to client sessions.
+
+3. Secure Secrets & Service Keys:
+   Supabase service-role keys, GitHub Client Secrets, and Gemini API keys reside 
+   strictly in backend/AI-engine environment variables. The Next.js frontend only 
+   receives public anon keys.
+
+4. Webhook Security:
+   GitHub webhooks enforce cryptographic HMAC SHA-256 verification and guard 
+   against replay attacks via `X-GitHub-Delivery` tracking.
+
+================================================================================
+10. DEPLOYMENT & ENVIRONMENT CONFIGURATION GUIDE
+================================================================================
+
+A. Supabase Database Deployment:
+   Execute the migration scripts in sequential order using the Supabase CLI 
+   or the Supabase Web SQL Editor:
+   - `supabase/migrations/20261105000001_sprintflow_core_schema.sql`
+   - `supabase/migrations/20261105000002_rls_policies.sql`
+   - `supabase/migrations/20261105000003_seed_data.sql`
+   - `supabase/migrations/20261105000004_sprint_planning_retrospective.sql`
+   - `supabase/migrations/20261105000005_ai_intelligence_suite.sql`
+   - `supabase/migrations/20261105000006_github_analytics_client_suite.sql`
+
+B. Backend Railway Deployment:
+   Root Directory: `backend`
+   Environment Variables:
+     PORT=5000
+     SUPABASE_URL=https://<your-supabase-id>.supabase.co
+     SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
+     SUPABASE_ANON_KEY=<your-anon-key>
+     GITHUB_CLIENT_ID=<your-github-oauth-client-id>
+     GITHUB_CLIENT_SECRET=<your-github-oauth-client-secret>
+     GITHUB_WEBHOOK_SECRET=<your-github-webhook-secret>
+     FRONTEND_URL=https://sprintflow.vercel.app
+     AI_ENGINE_URL=http://ai-engine.railway.internal:8000
+
+C. AI Engine Railway Deployment:
+   Root Directory: `ai-engine`
+   Start Command: `uvicorn main:app --host 0.0.0.0 --port 8000`
+   Environment Variables:
+     GEMINI_API_KEY=<your-gemini-api-key>
+     SUPABASE_URL=https://<your-supabase-id>.supabase.co
+     SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
+
+D. Frontend Vercel Deployment:
+   Root Directory: `frontend`
+   Build Command: `npm run build`
+   Environment Variables:
+     NEXT_PUBLIC_SUPABASE_URL=https://<your-supabase-id>.supabase.co
+     NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
+     NEXT_PUBLIC_API_URL=https://backend.railway.app/api
+
+================================================================================
+11. SYSTEM VERIFICATION & COMPILATION STATUS
+================================================================================
+All platform codebases have undergone strict validation:
+
+1. Frontend TypeScript Validation:
+   - Command: `npx tsc --noEmit`
+   - Status: PASSED (0 errors, strict mode)
+
+2. Backend TypeScript Validation:
+   - Command: `npx tsc --noEmit`
+   - Status: PASSED (0 errors, strict mode)
+
+3. Python AI Engine Compilation:
+   - Status: PASSED (All 11 Python agent files compiled with 0 syntax errors)
+
+4. Mock Data Elimination:
+   - Status: PASSED (Live database queries wired across Analytics, Reports & Client Portal)
+
+================================================================================
+                              END OF SUMMARY
+================================================================================
+

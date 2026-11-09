@@ -1,0 +1,200 @@
+================================================================================
+                           SPRINTFLOW AI
+    ENTERPRISE AGENTIC AI AGILE SAAS PLATFORM — VIDEO GENERATION MASTER BRIEF
+================================================================================
+Generated for: Major Project Video Demonstration & Claude Script Generation
+Target: Claude (for generating Voiceover Scripts, Video Storyboards, AI Avatars, & PPT Demos)
+Platform: SprintFlow AI
+Version: 2.0 (Role-Isolated Enterprise Edition)
+Stack: Next.js 16 (Turbopack) | Express TS | FastAPI & LangGraph (Python 3.12) | Supabase (PostgreSQL, pgvector, Realtime, RLS)
+
+--------------------------------------------------------------------------------
+PART 1: PROJECT ELEVATOR PITCH & VALUE PROPOSITION
+--------------------------------------------------------------------------------
+Project Name: SprintFlow AI
+Tagline: Autonomous Agentic Agile Management with Real-Time Multi-Agent Collaboration
+Core Problem:
+Traditional agile tools (Jira, Linear, Asana) are passive record-keepers. Teams waste 35% of their working hours manually estimating story points, logging bugs, writing meeting minutes, triaging backlog items, and predicting delivery delays after it is already too late.
+
+SprintFlow Solution:
+SprintFlow AI is an active, agentic Agile SaaS platform powered by a mesh of 6 autonomous AI agents orchestrated with LangGraph and Google Gemini 2.5 Pro. It autonomously predicts sprint delivery risks, generates INVEST-compliant user stories, creates automated QA test suites, analyzes GitHub pull requests, transcribes standup meetings into actionable Jira-like tasks, and enforces strict 8-role zero-leak enterprise isolation.
+
+--------------------------------------------------------------------------------
+PART 2: ARCHITECTURE & TECHNOLOGY SPECIFICATIONS
+--------------------------------------------------------------------------------
+1. Frontend Architecture:
+   - Next.js 16 (Turbopack, App Router, React Server Components)
+   - Tailwind CSS with Dark Glassmorphism Design System (#0B0F19 background)
+   - Real-time Supabase WebSockets (Live Presence, Collaborative Kanban)
+   - Strict Role-Isolated Route Architecture (No shared generic pages)
+
+2. Backend Architecture:
+   - Node.js & Express with TypeScript (Hosted on Railway)
+   - RESTful API with workspace & project tenant isolation
+   - HMAC-SHA256 Webhook verification for GitHub CI/CD events
+   - Supabase Service Role abstraction for administrative user provisioning
+
+3. AI Engine Architecture:
+   - Python 3.12, FastAPI, LangGraph Multi-Agent State Machine (Hosted on Railway)
+   - Google Gemini 2.5 Pro & Gemini 2.5 Flash
+   - Retrieval-Augmented Generation (RAG) over PRD documents with pgvector
+   - Advisory AI Safeguards: AI cannot auto-merge code or drop database records
+
+4. Database Architecture:
+   - Supabase PostgreSQL with pgvector semantic vector embeddings
+   - 20+ Normalized Relational Tables with Row Level Security (RLS)
+   - Dedicated `user_roles` table enforcing 8-role access boundaries
+
+--------------------------------------------------------------------------------
+PART 3: THE 6 AUTONOMOUS AI AGENTS (THE AGENT MESH)
+--------------------------------------------------------------------------------
+1. Product Owner Agent:
+   - Translates high-level business ideas and PRD documents into INVEST-compliant user stories.
+   - Calculates acceptance criteria in standard Gherkin syntax (Given-When-Then).
+   - Automatically prioritizes backlog items based on business value vs effort.
+
+2. Scrum Master Agent:
+   - Analyzes team velocity (e.g. 46.5 pts average) and individual developer capacity.
+   - Recommends sprint backlog commitments without overburdening engineers.
+   - Generates automated sprint retrospectives and burndown trajectory analyses.
+
+3. QA Automation Agent:
+   - Generates automated test suites (unit, integration, and E2E specs).
+   - Scans bug reports, assigns severity scores (Critical/High/Medium), and tracks reproduction steps.
+   - Monitors test pass rates (e.g. 98.4% passing) across sprints.
+
+4. Meeting Intelligence Agent:
+   - Transcribes daily standups and sprint planning recordings.
+   - Extracts decisions, blockers, and assigned action items automatically.
+   - Syncs extracted action items directly to the project backlog.
+
+5. Knowledge Agent (Document RAG):
+   - Uses pgvector semantic embeddings to index system architecture specs, PRDs, and API contracts.
+   - Powers conversational retrieval for developers to instantly find technical documentation.
+
+6. Risk Analysis & Threat Radar Agent:
+   - Continuously monitors sprint burndown pace, PR review bottlenecks, and test failures.
+   - Computes real-time risk scores (Low/Moderate/Critical) on the Admin Threat Radar.
+   - Sends proactive alerts before delivery deadlines are breached.
+
+--------------------------------------------------------------------------------
+PART 4: THE 8 ROLES & DEDICATED ROLE DASHBOARDS
+--------------------------------------------------------------------------------
+SprintFlow AI implements strict role-based access control (RBAC). Unlike traditional platforms where role options are merged into one generic view, SprintFlow provides dedicated, purpose-built interfaces:
+
+1. Administrator (`admin`):
+   - Admin Threat Radar & AI Risk Monitoring (`/dashboard/admin`)
+   - User Provisioning & 8-Role Assignment (`/dashboard/admin/users`) [Admin Only]
+   - Live AI Monitoring & LangGraph Telemetry (`/dashboard/admin/ai-monitoring`)
+
+2. Developer (`developer`):
+   - My Work & Focus Dashboard (`/dashboard/developer`)
+   - Dedicated Developer Kanban (`/dashboard/developer/kanban`)
+   - Developer Sprint Timeline (`/dashboard/developer/sprints`)
+   - Acceptance Criteria & Backlog (`/dashboard/developer/backlog`)
+   - GitHub Commits & PR Intelligence (`/dashboard/github`)
+
+3. QA Engineer (`qa`):
+   - QA Health & Test Center (`/dashboard/qa`)
+   - Automated Test Suites & Gherkin Runs (`/dashboard/qa/automation`)
+   - Verification Kanban Board (`/dashboard/qa/kanban`)
+   - Defect & Bug Tracking Center (`/dashboard/qa/bugs`)
+
+4. Product Owner (`product-owner`):
+   - Product Velocity Dashboard (`/dashboard/product-owner`)
+   - AI Backlog Refinement & INVEST Stories (`/dashboard/product-owner/backlog`)
+   - Portfolio Roadmaps (`/dashboard/product-owner/roadmap`)
+   - Client Feedback & Change Request Hub (`/dashboard/product-owner/feedback`)
+
+5. Scrum Master (`scrum-master`):
+   - Sprint Operations Center (`/dashboard/scrum-master`)
+   - AI Sprint Capacity Planning (`/dashboard/scrum-master/planning`)
+   - Bottleneck Kanban Board (`/dashboard/scrum-master/kanban`)
+   - Velocity Burndown & Cycle Times (`/dashboard/scrum-master/velocity`)
+   - Retrospectives & Sprint Reports (`/dashboard/scrum-master/retros`)
+
+6. Team Lead (`team-lead`):
+   - Engineering Velocity Dashboard (`/dashboard/team-lead`)
+   - Workload Balance & Resource Allocation (`/dashboard/team-lead/workload`)
+   - Architecture Specifications & API Contracts (`/dashboard/team-lead/architecture`)
+   - PR Review Mesh & Code Quality (`/dashboard/github`)
+
+7. Project Manager (`project-manager`):
+   - Multi-Project Portfolio Health (`/dashboard/project-manager`)
+   - Schedule & Milestone Delivery Gates
+   - Cross-Team Capacity & Executive Analytics
+
+8. Client Stakeholder (`client`):
+   - Protected Stakeholder Portal (`/dashboard/client`)
+   - Deliverable Sign-Offs & Change Requests
+   - Executive PDF/Excel Milestone Reports
+
+* Unassigned Accounts (`unassigned`):
+  - If a user signs in without an assigned role in `user_roles`, access is locked to the "No Result Found / Access Restricted" portal (`/dashboard/unassigned`).
+
+--------------------------------------------------------------------------------
+PART 5: SCENE-BY-SCENE DEMO STORYBOARD FOR VIDEO CREATION
+--------------------------------------------------------------------------------
+
+[SCENE 1: THE HOOK & MODERN PROBLEM] (0:00 - 0:45)
+- Visual: Fast-paced shots of chaotic Slack messages, Jira backlogs with 500 unestimated tickets, and red deadline alerts.
+- Narration: "Modern software teams spend one-third of their time managing agile tools instead of building products. Sprint deadlines slip, bugs go undetected, and PR reviews stall. Meet SprintFlow AI — the world's first autonomous, agentic AI-powered Agile platform."
+- On-Screen Text: "SprintFlow AI: Next-Gen Autonomous Agile SaaS"
+
+[SCENE 2: SYSTEM ARCHITECTURE & 6-AGENT MESH] (0:45 - 1:30)
+- Visual: Sleek 3D / Glassmorphism architectural diagram showing Next.js 16, Supabase PostgreSQL, Node.js backend, and the LangGraph AI Engine with 6 pulsating agent nodes.
+- Narration: "SprintFlow AI is powered by a multi-agent mesh running on LangGraph and Google Gemini 2.5 Pro. Six autonomous AI agents collaborate in real-time — from the Product Owner Agent synthesizing user stories to the Risk Analysis Agent calculating delivery probabilities before sprints even start."
+- On-Screen Text: "Multi-Agent Mesh | LangGraph | Google Gemini 2.5 Pro | Supabase PostgreSQL"
+
+[SCENE 3: ADMIN RADAR & ROLE PROVISIONING] (1:30 - 2:30)
+- Visual: Admin Threat Radar dashboard with animated circular telemetry and the User Provisioning modal.
+- Narration: "Security and data integrity start at the root. SprintFlow features an enterprise 8-role RBAC system. Workspace administrators exclusively provision accounts, assign roles, and monitor live AI telemetry. If an unauthorized user attempts to enter, zero-trust policies immediately isolate them to a restricted access view."
+- On-Screen Text: "Zero-Trust RBAC | Admin User Provisioning | Real-Time Threat Radar"
+
+[SCENE 4: AI PRODUCT OWNER & SPRINT PLANNING] (2:30 - 3:30)
+- Visual: Product Owner view generating INVEST stories from raw ideas, followed by the Scrum Master capacity planner calculating story points and team limits.
+- Narration: "No more multi-hour backlog grooming. The AI Product Owner Agent automatically analyzes specifications, drafts acceptance criteria in Gherkin syntax, and estimates complexity. Then, the Scrum Master Agent evaluates team velocity and recommends balanced commitments with zero human guesswork."
+- On-Screen Text: "AI Backlog Grooming | Gherkin Acceptance Criteria | Capacity Estimation"
+
+[SCENE 5: REAL-TIME KANBAN & DEVELOPER INTELLIGENCE] (3:30 - 4:30)
+- Visual: Developer moving cards on the fluid Kanban board with live presence avatars, real-time Supabase updates, and GitHub commit linking.
+- Narration: "Developers get a focused workspace. The interactive Kanban board syncs live across devices via Supabase Realtime WebSockets. When developers push code to GitHub, webhooks link commits directly to active sprint tasks, while the AI performs advisory code reviews."
+- On-Screen Text: "Supabase Realtime WebSockets | Live Presence | GitHub PR Intelligence"
+
+[SCENE 6: AUTONOMOUS QA & MEETING INTELLIGENCE] (4:30 - 5:30)
+- Visual: QA test suite showing 98.4% passing rate, automated bug logging, and meeting voice-to-text generating action items.
+- Narration: "Quality assurance is built into every sprint. The QA Automation Agent generates test specifications and tracks critical defects in a dedicated triage board. Meanwhile, the Meeting Intelligence Agent transcribes daily standups and instantly turns meeting voice recordings into actionable backlog items."
+- On-Screen Text: "Autonomous QA Automation | Bug Intelligence | Voice Standup Transcription"
+
+[SCENE 7: EXECUTIVE ANALYTICS & CLIENT STAKEHOLDER PORTAL] (5:30 - 6:30)
+- Visual: Interactive charts showing burndown velocity, cycle time histograms, and the protected Client Portal with PDF/CSV export.
+- Narration: "For executives and clients, SprintFlow delivers complete transparency. The Client Portal lets external stakeholders review milestones, sign off on deliverables, and submit change requests — without ever exposing internal codebases or developer chatter."
+- On-Screen Text: "Client Stakeholder Portal | Executive Analytics | Exportable Reports"
+
+[SCENE 8: CONCLUSION & TECHNICAL EXCELLENCE] (6:30 - 7:00)
+- Visual: Logo animation with glowing aurora gradients, Next.js 16, Supabase, Railway, and Gemini badges.
+- Narration: "SprintFlow AI transforms Agile from a manual chore into an autonomous competitive advantage. Fast, secure, and truly agentic. SprintFlow AI: Agile Reimagined."
+- On-Screen Text: "SprintFlow AI | Next.js 16 • Supabase • Railway • Gemini API"
+
+--------------------------------------------------------------------------------
+PART 6: PROMPT TEMPLATE TO PASTE DIRECTLY INTO CLAUDE
+--------------------------------------------------------------------------------
+Copy and paste the prompt below into Claude:
+
+```markdown
+I have built an enterprise-grade SaaS platform called "SprintFlow AI" (an Agentic AI-powered Agile Project Management Platform built with Next.js 16, Supabase PostgreSQL, Node.js Express, and Python FastAPI/LangGraph with Google Gemini API).
+
+Below is the complete technical documentation, architecture specifications, multi-agent details, and scene storyboard.
+
+Please generate:
+1. A professional, high-energy 5-minute video voiceover script (with timestamps, tone instructions, and exact spoken words).
+2. A detailed Visual Storyboard table (with Scene Number, Visual Description, On-Screen UI Elements, Sound Effects / B-Roll suggestions).
+3. Ready-to-use video generator prompts (e.g. for Runway Gen-3, Pika, Midjourney, or Sora) for each scene's background animations.
+4. A 10-slide PowerPoint presentation outline for my Major Project final viva/demonstration.
+
+[PASTE ALL SECTIONS OF THIS FILE HERE]
+```
+================================================================================
+END OF VIDEO PRESENTATION MASTER BRIEF
+================================================================================
+

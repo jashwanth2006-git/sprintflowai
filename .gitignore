@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Next.js & Frontend Build Outputs
+.next/
+*/.next/
+out/
+build/
+dist/
+*/dist/
+
+# Python & AI Engine
+__pycache__/
+*/__pycache__/
+*/**/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+*/.venv/
+venv/
+*/venv/
+env/
+*/env/
+*.egg-info/
+
+# Logs & Temporary Files
+*.log
+*.tmp
+.env.vercel.tmp
+
+# Vercel CLI cache
+.vercel/
+*/.vercel/
+
+# Operating System & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

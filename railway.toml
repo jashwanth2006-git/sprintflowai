@@ -1,0 +1,16 @@
+# ==============================================================================
+# SprintFlow AI: Multi-Service Railway Deployment Specification
+# ==============================================================================
+
+[backend]
+source = "backend"
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+healthcheckPath = "/health"
+
+[ai-engine]
+source = "ai-engine"
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+healthcheckPath = "/health"
+
