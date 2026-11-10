@@ -10,19 +10,19 @@ interface BillingToggleProps {
 export default function BillingToggle({ billingCycle, onChange }: BillingToggleProps) {
   return (
     <div className="flex items-center justify-center my-10 relative z-10 px-4">
-      <div className="relative p-1.5 rounded-full glass-panel border border-white/10 bg-slate-950/60 backdrop-blur-xl flex items-center gap-1 shadow-2xl">
+      <div className="relative p-1.5 rounded-full border border-line bg-surface flex items-center gap-1 shadow-lg">
         
         {/* Monthly Button */}
         <button
           onClick={() => onChange('monthly')}
-          className={`relative px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 ${
-            billingCycle === 'monthly' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+          className={`relative px-6 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 cursor-pointer ${
+            billingCycle === 'monthly' ? 'text-signal-ink' : 'text-muted hover:text-text'
           }`}
         >
           {billingCycle === 'monthly' && (
             <motion.div
               layoutId="activeBillingPill"
-              className="absolute inset-0 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-full shadow-lg shadow-indigo-600/30 -z-10"
+              className="absolute inset-0 bg-signal rounded-full shadow-sm -z-10"
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
             />
           )}
@@ -32,19 +32,21 @@ export default function BillingToggle({ billingCycle, onChange }: BillingToggleP
         {/* Yearly Button */}
         <button
           onClick={() => onChange('yearly')}
-          className={`relative px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 flex items-center gap-2 ${
-            billingCycle === 'yearly' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+          className={`relative px-6 py-2 rounded-full text-xs font-mono font-semibold transition-all duration-200 flex items-center gap-2 cursor-pointer ${
+            billingCycle === 'yearly' ? 'text-signal-ink' : 'text-muted hover:text-text'
           }`}
         >
           {billingCycle === 'yearly' && (
             <motion.div
               layoutId="activeBillingPill"
-              className="absolute inset-0 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-full shadow-lg shadow-indigo-600/30 -z-10"
+              className="absolute inset-0 bg-signal rounded-full shadow-sm -z-10"
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
             />
           )}
           <span>Yearly</span>
-          <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">
+          <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider font-bold ${
+            billingCycle === 'yearly' ? 'bg-signal-ink text-signal' : 'bg-surface-2 text-signal border border-signal/30'
+          }`}>
             Save 20%
           </span>
         </button>

@@ -184,12 +184,31 @@ export const userRoleController = {
   getAllUserRoles: async (req: Request, res: Response): Promise<void> => {
     try {
       try {
-        const rows = await supabaseService.query<UserRoleRecord>('user_roles', {
+        const rows = await supabaseService.query<any>('user_roles', {
           select: '*',
         });
 
         if (rows && rows.length > 0) {
-          res.status(200).json({ success: true, data: rows });
+          const normalized = rows.map((r: any) => ({
+            id: r.id,
+            userId: r.user_id || r.userId,
+            user_id: r.user_id || r.userId,
+            email: r.email,
+            role: r.role,
+            status: r.status,
+            assignedByName: r.assigned_by_name || r.assignedByName || 'Project Manager',
+            assigned_by_name: r.assigned_by_name || r.assignedByName || 'Project Manager',
+            assignedAt: r.assigned_at || r.assignedAt || r.created_at,
+            assigned_at: r.assigned_at || r.assignedAt || r.created_at,
+            workspaceId: r.workspace_id || r.workspaceId,
+            workspace_id: r.workspace_id || r.workspaceId,
+            department: r.department,
+            notes: r.notes,
+            name: r.name,
+            createdAt: r.created_at || r.createdAt,
+            updatedAt: r.updated_at || r.updatedAt,
+          }));
+          res.status(200).json({ success: true, data: normalized });
           return;
         }
       } catch {
@@ -208,7 +227,7 @@ export const userRoleController = {
   // POST /api/user-roles/assign
   assignRole: async (req: Request, res: Response): Promise<void> => {
     try {
-      const { email, role, department, notes, userId, name, workspaceId } = req.body;
+      const { email, role, department, notes, userId, name, workspaceId, assignedByName } = req.body;
 
       if (!email) {
         res.status(400).json({ success: false, error: 'Email is required' });
@@ -232,7 +251,11 @@ export const userRoleController = {
         return;
       }
 
-      const adminName = (req as any).user?.email || (req as any).user?.name || 'Admin';
+      const adminName =
+        assignedByName ||
+        (req as any).user?.name ||
+        (req as any).user?.email ||
+        'Project Manager';
 
       let record = USER_ROLES_STORE.find(
         (u) => u.email.toLowerCase() === email.toLowerCase()
@@ -245,10 +268,12 @@ export const userRoleController = {
         record.assignedAt = role ? new Date().toISOString() : undefined;
         if (department) record.department = department;
         if (notes) record.notes = notes;
+        if (userId) record.userId = userId;
         record.updatedAt = new Date().toISOString();
       } else {
         record = {
           id: `ur-${Date.now()}`,
+          userId: userId || undefined,
           email,
           role: role || null,
           status: role ? 'assigned' : 'unassigned',
@@ -275,6 +300,10 @@ export const userRoleController = {
           const existingProf = await supabaseService.query('profiles', { email: record.email.toLowerCase() });
           if (existingProf?.[0]?.id) effectiveUserId = existingProf[0].id;
         } catch {}
+      }
+
+      if (effectiveUserId) {
+        record.userId = effectiveUserId;
       }
 
       // Sync with Supabase user_roles

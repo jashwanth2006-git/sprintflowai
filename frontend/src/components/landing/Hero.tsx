@@ -1,110 +1,107 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Sparkles, ArrowRight, Bot, Zap, ShieldCheck } from 'lucide-react';
+import * as React from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { motion } from 'framer-motion';
+import { ArrowRight, ArrowDown } from 'lucide-react';
+import { HERO_CONTENT } from '@/lib/landing-content';
+import { HeroConsole } from './HeroConsole';
+import { fadeUp, staggerContainer } from '@/lib/motion';
 
-export default function Hero() {
+export function Hero() {
   return (
-    <section className="relative pt-32 pb-20 md:pt-44 md:pb-28 overflow-hidden">
-      {/* Background Aurora / Mesh Gradients */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[600px] pointer-events-none -z-10 overflow-hidden">
-        <div className="absolute top-[-100px] left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-gradient-to-tr from-blue-600/30 via-indigo-600/30 to-purple-600/30 rounded-full blur-[120px] opacity-70 animate-pulse-glow" />
-        <div className="absolute top-[200px] left-[10%] w-[350px] h-[350px] bg-cyan-500/15 rounded-full blur-[100px]" />
-        <div className="absolute top-[250px] right-[10%] w-[400px] h-[400px] bg-purple-600/20 rounded-full blur-[110px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:32px_32px] opacity-25" />
-      </div>
+    <section className="relative pt-28 pb-20 md:pt-40 md:pb-28 overflow-hidden bg-grid-faint">
+      {/* Radial fade mask over faint grid */}
+      <div className="absolute inset-0 pointer-events-none -z-10 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,#0A0A0B_75%)] bg-[#0A0A0B]/40" />
 
-      <div className="max-w-5xl mx-auto px-6 text-center">
-        {/* Large Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel border border-indigo-500/30 bg-indigo-950/40 text-indigo-300 text-xs sm:text-sm font-medium mb-8 shadow-lg shadow-indigo-500/10"
-        >
-          <Sparkles className="w-4 h-4 text-cyan-400 animate-spin-slow" />
-          <span>Agentic AI Powered</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-        </motion.div>
-
-        {/* Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="font-heading font-extrabold text-4xl sm:text-6xl md:text-7xl tracking-tight text-white leading-[1.1] max-w-4xl mx-auto"
-        >
-          Supercharge Your Agile Sprints with{' '}
-          <span className="text-gradient block sm:inline mt-1 sm:mt-0">
-            Agentic AI
-          </span>
-        </motion.h1>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-6 text-base sm:text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed font-normal"
-        >
-          SprintFlow AI transforms Agile project management using autonomous AI agents that automate sprint planning, backlog refinement, task orchestration, risk analysis, QA, meeting summaries, and project insights.
-        </motion.p>
-
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5"
-        >
-          <Link href="/register" className="w-full sm:w-auto">
-            <Button
-              size="lg"
-              variant="gradient"
-              className="w-full sm:w-auto text-white font-medium text-base px-8 py-6 rounded-xl shadow-xl shadow-indigo-600/30 hover:shadow-indigo-600/50 hover:scale-[1.02] transition-all duration-300 group"
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          {/* Left Column (5/12 on desktop) */}
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="lg:col-span-5 text-left"
+          >
+            {/* Live Eyebrow Badge */}
+            <motion.div
+              variants={fadeUp}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#26262A] bg-[#121214] font-mono text-xs text-[#8A8A93] mb-6"
             >
-              <span>Get Started</span>
-              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-            </Button>
-          </Link>
+              <span className="w-2 h-2 rounded-full bg-[#C6FF3D] animate-ping" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C6FF3D] -ml-3.5" />
+              <span>{HERO_CONTENT.eyebrow}</span>
+            </motion.div>
 
-          <Link href="#agents" className="w-full sm:w-auto">
-            <Button
-              size="lg"
-              variant="outline"
-              className="w-full sm:w-auto glass-panel border-white/10 hover:border-white/20 text-slate-200 hover:text-white font-medium text-base px-8 py-6 rounded-xl hover:bg-white/[0.04] transition-all duration-300 group"
+            {/* Main Headline */}
+            <motion.h1
+              variants={fadeUp}
+              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-[#EDEDEF] leading-[1.08]"
             >
-              <div className="w-7 h-7 rounded-full bg-cyan-500/20 flex items-center justify-center mr-2.5 text-cyan-400 group-hover:scale-110 transition-transform">
-                <Bot className="w-3.5 h-3.5" />
-              </div>
-              <span>Explore AI Agents</span>
-            </Button>
-          </Link>
-        </motion.div>
+              Describe the feature.{' '}
+              <span className="text-[#C6FF3D] block sm:inline">
+                Your agents plan the sprint.
+              </span>
+            </motion.h1>
 
-        {/* Highlights Row */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
-          className="mt-12 pt-8 border-t border-white/[0.06] flex flex-wrap items-center justify-center gap-6 sm:gap-12 text-xs sm:text-sm text-slate-400"
-        >
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>No Credit Card Required</span>
+            {/* Subtitle */}
+            <motion.p
+              variants={fadeUp}
+              className="mt-6 text-[#8A8A93] text-base sm:text-lg leading-relaxed font-normal max-w-xl"
+            >
+              {HERO_CONTENT.sub}
+            </motion.p>
+
+            {/* Action Buttons */}
+            <motion.div
+              variants={fadeUp}
+              className="mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+            >
+              <Link href="/register" className="w-full sm:w-auto">
+                <button
+                  type="button"
+                  className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#C6FF3D] text-[#0A0A0B] font-bold text-sm tracking-wide hover:bg-[#b5f524] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#C6FF3D]/10"
+                >
+                  <span>{HERO_CONTENT.primaryCta}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </Link>
+
+              <a
+                href="#agents"
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-[#8A8A93] hover:text-[#EDEDEF] transition-colors py-2 px-1"
+              >
+                <span>{HERO_CONTENT.secondaryCta}</span>
+              </a>
+            </motion.div>
+
+            {/* Trust Metrics Row */}
+            <motion.div
+              variants={fadeUp}
+              className="mt-10 pt-6 border-t border-[#26262A] flex items-center gap-2 sm:gap-3 font-mono text-xs text-[#8A8A93]"
+            >
+              {HERO_CONTENT.trustRow.map((item, idx) => (
+                <React.Fragment key={item}>
+                  <span>{item}</span>
+                  {idx < HERO_CONTENT.trustRow.length - 1 && (
+                    <span className="text-[#26262A]">·</span>
+                  )}
+                </React.Fragment>
+              ))}
+            </motion.div>
+          </motion.div>
+
+          {/* Right Column (7/12 on desktop): Live Agent Console */}
+          <div className="lg:col-span-7">
+            <HeroConsole />
           </div>
-          <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-cyan-400" />
-            <span>Setup in 2 Minutes</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Bot className="w-4 h-4 text-purple-400" />
-            <span>6 Autonomous AI Agents</span>
-          </div>
-        </motion.div>
+
+        </div>
       </div>
     </section>
   );
 }
+
+export default Hero;
+

@@ -1,24 +1,24 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ArrowRight, LayoutDashboard } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
+import { ArrowRight, LayoutDashboard, Menu, X, Command } from 'lucide-react';
 import ProfileMenu from '@/components/dashboard/layout/ProfileMenu';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userRole, setUserRole] = useState('developer');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    setScrolled(latest > 20);
+  });
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-
-    // Check if user session exists in localStorage
     const syncAuth = () => {
       const savedUser = localStorage.getItem('sprintflow_user');
       if (savedUser) {
@@ -43,97 +43,166 @@ export default function Navbar() {
     window.addEventListener('sprintflow-role-change', syncAuth);
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('storage', syncAuth);
       window.removeEventListener('sprintflow-role-change', syncAuth);
     };
   }, []);
 
-  const dashboardPath = '/dashboard';
+  const navLinks = [
+    { label: 'Product', href: '#mesh' },
+    { label: 'Agents', href: '#agents' },
+    { label: 'Lifecycle', href: '#lifecycle' },
+    { label: 'Roles', href: '#roles' },
+    { label: 'Pricing', href: '/pricing' },
+  ];
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-[#0B0F19]/85 backdrop-blur-xl shadow-xl shadow-indigo-950/20 ${
-        scrolled ? 'py-3 bg-[#0B0F19]/95' : 'py-4'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 p-[1.5px] shadow-lg shadow-indigo-500/25 group-hover:shadow-indigo-500/45 transition-all duration-300">
-            <div className="w-full h-full bg-white/95 rounded-[10px] flex items-center justify-center p-1 overflow-hidden shadow-inner">
-              <Image
-                src="/logo.png"
-                alt="SprintFlow AI Logo"
-                width={34}
-                height={34}
-                className="object-contain group-hover:scale-110 transition-transform duration-300"
-                priority
-              />
+    <>
+      <header className="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none">
+        <div
+          className={`max-w-5xl mx-auto rounded-full border transition-all duration-300 pointer-events-auto flex items-center justify-between ${
+            scrolled
+              ? 'py-2 px-4 sm:px-5 bg-ink/90 backdrop-blur-xl border-line shadow-2xl shadow-ink/80'
+              : 'py-2.5 px-5 sm:px-6 bg-surface/80 backdrop-blur-lg border-line/80 shadow-lg shadow-black/20'
+          }`}
+        >
+          {/* Left: Solid Signal Mark + Clean Wordmark */}
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="w-7 h-7 rounded-lg bg-signal text-signal-ink flex items-center justify-center font-mono font-black text-xs shadow-sm group-hover:scale-105 transition-transform">
+              SF
             </div>
-          </div>
-          <span className="font-heading font-bold text-xl tracking-tight text-white flex items-center gap-1.5">
-            SprintFlow <span className="text-gradient">AI</span>
-          </span>
-        </Link>
-
-        {/* Action Buttons / Dynamic User Auth State */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          
-          {/* Team Page Link */}
-          <Link
-            href="/team"
-            className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-3 py-2"
-          >
-            Team
+            <span className="font-semibold text-base sm:text-lg tracking-tight text-text flex items-center gap-1">
+              <span>SprintFlow</span>
+              <span className="font-mono text-xs text-muted font-normal ml-0.5">AI</span>
+            </span>
           </Link>
 
-          {/* Pricing Link */}
-          <Link
-            href="/pricing"
-            className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-3 py-2"
-          >
-            Pricing
-          </Link>
-
-          {isLoggedIn ? (
-            /* Logged In: Role-based Dashboard button + Profile Avatar Menu */
-            <div className="flex items-center gap-3">
-              <Link href={dashboardPath}>
-                <Button
-                  size="sm"
-                  className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white font-medium px-5 rounded-full shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-300 group flex items-center gap-1.5"
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span>Dashboard</span>
-                  <ArrowRight className="w-4 h-4 ml-0.5 group-hover:translate-x-1 transition-transform duration-200" />
-                </Button>
-              </Link>
-              
-              <ProfileMenu />
-            </div>
-          ) : (
-            /* Not Logged In: Login link & Get Started Button */
-            <>
-              <Link
-                href="/login"
-                className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-3 py-2"
+          {/* Center: Clean Text Navigation */}
+          <nav className="hidden md:flex items-center gap-1">
+            {navLinks.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="px-3.5 py-1.5 text-xs font-medium text-muted hover:text-text rounded-full hover:bg-surface-2 transition-colors"
               >
-                Login
-              </Link>
-              <Link href="/register">
-                <Button
-                  size="sm"
-                  className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white font-medium px-5 rounded-full shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-300 group"
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Right: Auth & Command actions */}
+          <div className="hidden sm:flex items-center gap-3">
+            {/* Command palette hint */}
+            <div className="hidden lg:flex items-center gap-1 px-2 py-1 rounded-md border border-line bg-surface-2/60 text-[11px] font-mono text-muted">
+              <Command className="w-3 h-3" />
+              <span>K</span>
+            </div>
+
+            {isLoggedIn ? (
+              <div className="flex items-center gap-3">
+                <span className="hidden lg:inline-block font-mono text-[11px] px-2 py-0.5 rounded bg-surface-2 border border-line text-muted uppercase">
+                  {userRole}
+                </span>
+
+                <Link
+                  href="/dashboard"
+                  className="px-3.5 py-1.5 rounded-full bg-signal text-signal-ink font-semibold text-xs hover:brightness-105 transition-all flex items-center gap-1 shadow-sm cursor-pointer"
                 >
-                  <span>Get Started</span>
-                  <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform duration-200" />
-                </Button>
-              </Link>
-            </>
-          )}
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span>Open dashboard</span>
+                  <ArrowRight className="w-3 h-3 ml-0.5" />
+                </Link>
+
+                <ProfileMenu />
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/login"
+                  className="px-3 py-1.5 text-xs font-medium text-muted hover:text-text transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/register"
+                  className="px-4 py-1.5 rounded-full bg-signal text-signal-ink font-semibold text-xs hover:brightness-105 transition-all flex items-center gap-1 shadow-sm cursor-pointer"
+                >
+                  <span>Start free</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Mobile Hamburger Button */}
+          <div className="flex items-center gap-2 sm:hidden">
+            {isLoggedIn && <ProfileMenu />}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-1.5 rounded-lg text-muted hover:text-text hover:bg-surface-2 transition-colors"
+              aria-label="Toggle Navigation Menu"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Mobile Drawer / Sheet */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-4 top-20 z-50 p-6 rounded-3xl bg-surface border border-line shadow-2xl backdrop-blur-2xl sm:hidden"
+          >
+            <div className="flex flex-col gap-3">
+              {navLinks.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 px-4 rounded-xl text-sm font-medium text-text hover:bg-surface-2 transition-colors"
+                >
+                  {item.label}
+                </a>
+              ))}
+
+              <div className="pt-4 border-t border-line flex flex-col gap-2.5">
+                {isLoggedIn ? (
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-signal text-signal-ink font-semibold text-sm flex items-center justify-center gap-2"
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    <span>Open dashboard</span>
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full py-2.5 rounded-xl border border-line text-center text-sm font-medium text-text hover:bg-surface-2 transition-colors"
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full py-2.5 rounded-xl bg-signal text-signal-ink font-semibold text-sm text-center shadow-lg shadow-signal/20"
+                    >
+                      Start free
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

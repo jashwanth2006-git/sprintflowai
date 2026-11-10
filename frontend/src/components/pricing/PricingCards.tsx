@@ -120,23 +120,23 @@ export default function PricingCards({ billingCycle }: PricingCardsProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: index * 0.1 }}
-          className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between backdrop-blur-xl transition-all duration-300 ${
+          className={`relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 bg-surface border ${
             plan.isPopular
-              ? 'bg-[#0F172A]/95 lg:-translate-y-2.5 z-20'
-              : 'bg-[#0F172A]/60 hover:bg-[#0F172A]/85 z-10'
-          } glass-panel border ${plan.accentBorder}`}
+              ? 'border-signal/70 shadow-2xl shadow-signal/10 lg:-translate-y-2 z-20'
+              : 'border-line hover:border-line/80 z-10'
+          }`}
         >
           {/* Subtle Inner Glow Overlay for Popular Plan */}
           {plan.isPopular && (
-            <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-indigo-600/20 via-indigo-600/5 to-transparent rounded-t-3xl pointer-events-none" />
+            <div className="absolute top-0 left-0 right-0 h-40 bg-signal/[0.04] rounded-t-2xl pointer-events-none" />
           )}
 
           {/* Floating Most Popular Badge */}
           {plan.isPopular && (
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold font-mono tracking-wider uppercase bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-600/40 ring-2 ring-indigo-400/50">
-                <Sparkles className="w-3 h-3 text-cyan-300" />
-                {plan.badge}
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider uppercase bg-signal text-signal-ink shadow-sm">
+                <span>●</span>
+                <span>{plan.badge}</span>
               </span>
             </div>
           )}
@@ -144,56 +144,52 @@ export default function PricingCards({ billingCycle }: PricingCardsProps) {
           <div className="relative z-10">
             {/* Header Title */}
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-heading font-bold text-2xl text-white tracking-tight flex items-center gap-2">
-                {plan.name === 'Enterprise' && <Crown className="w-5 h-5 text-amber-400" />}
-                {plan.name === 'Pro' && <Zap className="w-5 h-5 text-cyan-400" />}
-                {plan.name === 'Business' && <Shield className="w-5 h-5 text-emerald-400" />}
+              <h3 className="font-bold text-xl text-text tracking-tight flex items-center gap-2">
+                {plan.name === 'Enterprise' && <Crown className="w-4 h-4 text-warn" />}
+                {plan.name === 'Pro' && <Zap className="w-4 h-4 text-signal" />}
+                {plan.name === 'Business' && <Shield className="w-4 h-4 text-ok" />}
                 {plan.name}
               </h3>
               {plan.name === 'Business' && (
-                <span className="text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-mono bg-surface-2 text-ok border border-line px-2 py-0.5 rounded">
                   ADVANCED
                 </span>
               )}
               {plan.name === 'Enterprise' && (
-                <span className="text-[10px] font-mono bg-purple-500/10 text-purple-400 border border-purple-500/30 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-mono bg-surface-2 text-muted border border-line px-2 py-0.5 rounded">
                   ENTERPRISE
                 </span>
               )}
             </div>
 
-            <p className="text-xs text-slate-400 min-h-[36px] font-normal leading-relaxed mb-6">
+            <p className="text-xs text-muted min-h-[36px] font-normal leading-relaxed mb-6">
               {plan.description}
             </p>
 
             {/* Price Section */}
-            <div className="mb-6 pb-6 border-b border-white/[0.08]">
+            <div className="mb-6 pb-6 border-b border-line">
               <div className="flex items-baseline gap-1.5">
-                <span className="font-heading font-extrabold text-4xl sm:text-5xl text-white tracking-tight">
+                <span className="font-mono font-bold text-3xl sm:text-4xl text-text tracking-tight">
                   {plan.price}
                 </span>
                 {plan.period && (
-                  <span className="text-xs font-mono text-slate-400">{plan.period}</span>
+                  <span className="text-xs font-mono text-muted">{plan.period}</span>
                 )}
               </div>
             </div>
 
             {/* Features List */}
             <div className="space-y-2.5 mb-8">
-              <span className="text-[11px] font-bold font-mono text-slate-400 uppercase tracking-wider block mb-3">
+              <span className="text-[11px] font-bold font-mono text-muted uppercase tracking-wider block mb-3">
                 Features Included:
               </span>
               {plan.features.map((feature) => (
-                <div key={feature} className="flex items-start gap-2.5 text-xs text-slate-300">
+                <div key={feature} className="flex items-start gap-2.5 text-xs text-text/80">
                   <div
-                    className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                    className={`w-4 h-4 rounded flex items-center justify-center shrink-0 mt-0.5 ${
                       plan.isPopular
-                        ? 'bg-indigo-500/25 text-indigo-300 border border-indigo-500/40'
-                        : plan.name === 'Business'
-                        ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40'
-                        : plan.name === 'Enterprise'
-                        ? 'bg-purple-500/25 text-purple-300 border border-purple-500/40'
-                        : 'bg-slate-800 text-slate-400 border border-slate-700'
+                        ? 'bg-signal/20 text-signal border border-signal/40'
+                        : 'bg-surface-2 text-muted border border-line'
                     }`}
                   >
                     <Check className="w-2.5 h-2.5 stroke-[3]" />
@@ -205,19 +201,18 @@ export default function PricingCards({ billingCycle }: PricingCardsProps) {
           </div>
 
           {/* Action Button */}
-          <div className="pt-4 border-t border-white/[0.06] mt-auto relative z-10">
+          <div className="pt-4 border-t border-line mt-auto relative z-10">
             <Link href={plan.buttonHref} className="w-full block">
               <Button
                 size="lg"
-                variant={plan.buttonVariant}
-                className={`w-full font-semibold text-sm rounded-xl py-6 transition-all duration-300 group ${
+                className={`w-full font-semibold text-xs font-mono rounded-xl py-5 transition-all duration-200 group cursor-pointer ${
                   plan.isPopular
-                    ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white shadow-xl shadow-indigo-600/40 hover:shadow-indigo-600/60 hover:scale-[1.02]'
-                    : 'glass-panel border-white/10 hover:border-white/20 text-slate-200 hover:text-white hover:bg-white/[0.06]'
+                    ? 'bg-signal text-signal-ink hover:brightness-105 shadow-md shadow-signal/20'
+                    : 'bg-surface-2 border border-line text-text hover:bg-surface'
                 }`}
               >
                 <span>{plan.buttonText}</span>
-                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-3.5 h-3.5 ml-1.5 group-hover:translate-x-1 transition-transform" />
               </Button>
             </Link>
           </div>

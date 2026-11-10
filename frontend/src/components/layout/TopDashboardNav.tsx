@@ -166,7 +166,7 @@ export function TopDashboardNav() {
   });
 
   return (
-    <nav className="w-full bg-[#0B0F19]/95 border-b border-white/[0.08] backdrop-blur-xl sticky top-16 z-20">
+    <nav className="w-full bg-ink/95 border-b border-line backdrop-blur-xl sticky top-16 z-20">
       <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="relative flex items-center justify-between h-12 w-full gap-2">
           
@@ -187,14 +187,14 @@ export function TopDashboardNav() {
                   className={cn(
                     'h-full flex items-center gap-2 px-3 sm:px-4 text-xs font-medium border-b-2 transition-all whitespace-nowrap relative group shrink-0',
                     isActive
-                      ? 'border-indigo-500 text-white font-semibold bg-indigo-500/10 shadow-[0_2px_10px_rgba(99,102,241,0.25)]'
-                      : 'border-transparent text-slate-400 hover:text-white hover:bg-white/[0.03] hover:border-slate-700'
+                      ? 'border-signal text-text font-semibold bg-signal/10 shadow-[0_2px_10px_rgba(198,255,61,0.15)]'
+                      : 'border-transparent text-muted hover:text-text hover:bg-surface-2 hover:border-line'
                   )}
                 >
                   <Icon
                     className={cn(
                       'w-3.5 h-3.5 shrink-0 transition-colors',
-                      isActive ? 'text-indigo-400' : 'text-slate-400 group-hover:text-slate-200'
+                      isActive ? 'text-signal' : 'text-muted group-hover:text-text'
                     )}
                   />
                   <span>{item.label}</span>
@@ -222,40 +222,40 @@ export function TopDashboardNav() {
                 className={cn(
                   'h-full flex items-center gap-1.5 px-3 sm:px-4 text-xs font-medium border-b-2 transition-all whitespace-nowrap cursor-pointer select-none rounded-t-lg',
                   isExcessItemActive || isMoreOpen
-                    ? 'border-indigo-500 text-white font-semibold bg-indigo-500/15 shadow-[0_2px_10px_rgba(99,102,241,0.25)]'
-                    : 'border-transparent text-slate-300 hover:text-white hover:bg-white/[0.05] hover:border-slate-700'
+                    ? 'border-signal text-text font-semibold bg-signal/15 shadow-[0_2px_10px_rgba(198,255,61,0.15)]'
+                    : 'border-transparent text-muted hover:text-text hover:bg-surface-2 hover:border-line'
                 )}
                 aria-expanded={isMoreOpen}
                 aria-haspopup="true"
               >
-                <MoreHorizontal className="w-4 h-4 text-indigo-400" />
+                <MoreHorizontal className="w-4 h-4 text-signal" />
                 <span>
                   {isExcessItemActive && activeExcessItem ? activeExcessItem.label : 'More'}
                 </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-slate-800 text-indigo-300 border border-indigo-500/30">
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-surface-2 text-text border border-line">
                   +{excessItems.length}
                 </span>
                 <ChevronDown
                   className={cn(
                     'w-3.5 h-3.5 transition-transform duration-200',
-                    isMoreOpen ? 'rotate-180 text-indigo-400' : 'text-slate-400'
+                    isMoreOpen ? 'rotate-180 text-signal' : 'text-muted'
                   )}
                 />
                 {isExcessItemActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 ml-0.5 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-signal ml-0.5 animate-pulse" />
                 )}
               </button>
 
               {/* Click-Triggered Dropdown Box */}
               {isMoreOpen && (
                 <div
-                  className="absolute right-0 top-full mt-1.5 w-72 sm:w-80 rounded-2xl bg-[#0F172A] border border-white/10 shadow-2xl backdrop-blur-2xl p-2.5 z-50 animate-in fade-in-0 zoom-in-95 duration-150"
+                  className="absolute right-0 top-full mt-1.5 w-72 sm:w-80 rounded-2xl bg-surface border border-line shadow-2xl backdrop-blur-2xl p-2.5 z-50 animate-in fade-in-0 zoom-in-95 duration-150"
                 >
-                  <div className="px-2.5 py-2 border-b border-white/[0.08] flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-mono uppercase font-bold text-slate-400 tracking-wider">
+                  <div className="px-2.5 py-2 border-b border-line flex items-center justify-between mb-2">
+                    <span className="text-[10px] font-mono uppercase font-bold text-muted tracking-wider">
                       Additional Tools & Views
                     </span>
-                    <Badge variant="outline" size="sm" className="text-[9px] font-mono px-2 py-0.5 border-indigo-500/30 text-indigo-300 bg-indigo-950/40">
+                    <Badge variant="outline" size="sm" className="text-[9px] font-mono px-2 py-0.5 border-line text-muted bg-surface-2">
                       {excessItems.length} more
                     </Badge>
                   </div>
@@ -276,16 +276,16 @@ export function TopDashboardNav() {
                           className={cn(
                             'flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs transition-all group',
                             isActive
-                              ? 'bg-gradient-to-r from-blue-600/20 via-indigo-600/20 to-purple-600/20 text-white border border-indigo-500/30 font-semibold'
-                              : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                              ? 'bg-signal/15 text-text border border-signal/40 font-semibold'
+                              : 'text-muted hover:text-text hover:bg-surface-2'
                           )}
                         >
                           <div
                             className={cn(
                               'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-colors',
                               isActive
-                                ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400'
-                                : 'bg-slate-900 border-white/10 text-slate-400 group-hover:text-white group-hover:border-white/20'
+                                ? 'bg-signal/20 border-signal/40 text-signal'
+                                : 'bg-surface-2 border-line text-muted group-hover:text-text group-hover:border-muted/30'
                             )}
                           >
                             <Icon className="w-3.5 h-3.5" />

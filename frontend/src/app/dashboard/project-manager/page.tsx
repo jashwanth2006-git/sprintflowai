@@ -71,15 +71,29 @@ export default function ProjectManagerDashboard() {
     projectName: string;
   } | null>(null);
 
-  // Load real data from Supabase backend
+  const [clientStakeholders, setClientStakeholders] = React.useState<{
+    id: string;
+    userId?: string;
+    email: string;
+    name: string;
+    role: string;
+    assignedByName?: string;
+    assignedAt?: string;
+    notes?: string;
+    department?: string;
+    avatar?: string;
+  }[]>([]);
+
+  // Load real data from Supabase backend & user_roles
   const loadData = React.useCallback(async () => {
     setLoading(true);
     try {
       const activeWsId = workspaceService.getActiveWorkspaceId();
       
-      const [fetchedProjects, teamData] = await Promise.all([
+      const [fetchedProjects, teamData, allRoles] = await Promise.all([
         projectService.getProjects(activeWsId),
         teamService.getTeam(activeWsId),
+        userRoleService.getAllRoles(),
       ]);
 
       let userEmail = '';
@@ -95,6 +109,76 @@ export default function ProjectManagerDashboard() {
 
       setProjects(fetchedProjects || []);
       setMembers(teamData?.members || []);
+
+      // Real-time live query directly on Supabase user_roles for clients
+      let directClientRoles: any[] = [];
+      try {
+        const { data: supaRoles } = await supabase
+          .from('user_roles')
+          .select('*')
+          .eq('role', 'client');
+        if (supaRoles && supaRoles.length > 0) {
+          directClientRoles = supaRoles;
+        }
+      } catch (err) {
+        console.warn('Direct user_roles query notice:', err);
+      }
+
+      // Merge userRoleService allRoles + directClientRoles + teamData
+      const clientRolesFromService = (allRoles || []).filter((r: any) => r.role === 'client');
+      const clientMap = new Map<string, any>();
+
+      // 1. Direct Supabase records
+      for (const r of directClientRoles) {
+        clientMap.set(r.email.toLowerCase(), {
+          id: r.id,
+          userId: r.user_id || r.userId,
+          email: r.email,
+          name: r.name || r.email.split('@')[0],
+          role: 'client',
+          assignedByName: r.assigned_by_name || r.assignedByName || 'Project Manager',
+          assignedAt: r.assigned_at || r.assignedAt || r.created_at,
+          notes: r.notes || '',
+          department: r.department || 'Client Stakeholder',
+        });
+      }
+
+      // 2. Service records
+      for (const r of clientRolesFromService) {
+        const key = r.email.toLowerCase();
+        const existing = clientMap.get(key);
+        clientMap.set(key, {
+          id: existing?.id || r.id,
+          userId: existing?.userId || r.userId || r.user_id,
+          email: r.email,
+          name: existing?.name || r.name || r.email.split('@')[0],
+          role: 'client',
+          assignedByName: existing?.assignedByName || r.assignedByName || r.assigned_by_name || 'Project Manager',
+          assignedAt: existing?.assignedAt || r.assignedAt || r.assigned_at || r.createdAt,
+          notes: existing?.notes || r.notes || '',
+          department: existing?.department || r.department || 'Client Stakeholder',
+        });
+      }
+
+      // 3. Workspace members
+      for (const m of (teamData?.members || []).filter((m: any) => m.role === 'client')) {
+        const key = m.email.toLowerCase();
+        const existing = clientMap.get(key);
+        clientMap.set(key, {
+          id: existing?.id || m.id,
+          userId: existing?.userId || m.id,
+          email: m.email,
+          name: m.name || existing?.name || m.email.split('@')[0],
+          role: 'client',
+          assignedByName: existing?.assignedByName || 'Project Manager',
+          assignedAt: existing?.assignedAt || m.joinedAt,
+          notes: existing?.notes || '',
+          department: 'Client Stakeholder',
+          avatar: m.avatar,
+        });
+      }
+
+      setClientStakeholders(Array.from(clientMap.values()));
 
       if (fetchedProjects && fetchedProjects.length > 0 && !selectedProjectId) {
         setSelectedProjectId(fetchedProjects[0].id);
@@ -126,9 +210,7 @@ export default function ProjectManagerDashboard() {
     return leads.length > 0 ? leads : members.filter((m) => ['admin', 'project-manager'].includes(m.role));
   }, [members]);
 
-  const clientMembers = React.useMemo(() => {
-    return members.filter((m) => m.role === 'client');
-  }, [members]);
+  const clientMembers = clientStakeholders;
 
   const handleGrantClientAccess = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,7 +228,20 @@ export default function ProjectManagerDashboard() {
       const targetProject = projects.find((p) => p.id === clientProjectId) || projects[0];
       const projectName = targetProject?.name || 'Assigned Project';
 
+      // Current Project Manager identity
+      let currentPmName = 'Project Manager';
+      try {
+        const stored = localStorage.getItem('sprintflow_user');
+        if (stored) {
+          const u = JSON.parse(stored);
+          currentPmName = u.name || u.full_name || u.email || 'Project Manager';
+        }
+      } catch {}
+
       let createdUserId = '';
+      let authWarningNotice = '';
+
+      // 1. Register Client in Supabase Auth using isolated client
       try {
         const isolatedClient = createIsolatedAuthClient();
         const { data: authData, error: authError } = await isolatedClient.auth.signUp({
@@ -161,10 +256,31 @@ export default function ProjectManagerDashboard() {
           },
         });
 
-        if (authData?.user) {
+        if (authData?.user?.id) {
           createdUserId = authData.user.id;
-        } else {
-          // If already signed up or identity exists, query profile by email
+        } else if (authError) {
+          console.warn('[ProjectManager] Supabase Auth signUp:', authError.message);
+          if (authError.message?.toLowerCase().includes('already registered')) {
+            // User already registered in Auth: login with credentials to capture user ID
+            const { data: signInData } = await isolatedClient.auth.signInWithPassword({
+              email: clientEmail.trim().toLowerCase(),
+              password: clientPassword,
+            });
+            if (signInData?.user?.id) {
+              createdUserId = signInData.user.id;
+            }
+          } else {
+            authWarningNotice = authError.message;
+          }
+        }
+      } catch (authErr: any) {
+        console.warn('[ProjectManager] Auth signup notice:', authErr);
+        authWarningNotice = authErr.message || '';
+      }
+
+      // Check profiles & user_roles directly for existing user_id
+      if (!createdUserId) {
+        try {
           const { data: existingProf } = await supabase
             .from('profiles')
             .select('id')
@@ -173,18 +289,51 @@ export default function ProjectManagerDashboard() {
           if (existingProf?.id) {
             createdUserId = existingProf.id;
           }
-        }
-      } catch (authErr) {
-        console.warn('Auth notice:', authErr);
+        } catch {}
+      }
+      if (!createdUserId) {
+        try {
+          const { data: existingRole } = await supabase
+            .from('user_roles')
+            .select('user_id')
+            .eq('email', clientEmail.trim().toLowerCase())
+            .maybeSingle();
+          if (existingRole?.user_id) {
+            createdUserId = existingRole.user_id;
+          }
+        } catch {}
       }
 
+      const notesPayload = clientNotes || `Client Stakeholder for ${projectName}`;
+
+      // 2. Direct upsert to Supabase user_roles with manager attribution & user_id
+      try {
+        const directPayload: any = {
+          email: clientEmail.trim().toLowerCase(),
+          role: 'client',
+          status: 'assigned',
+          assigned_by_name: currentPmName,
+          assigned_at: new Date().toISOString(),
+          department: 'Client Stakeholder',
+          notes: notesPayload,
+        };
+        if (createdUserId) {
+          directPayload.user_id = createdUserId;
+        }
+        await supabase.from('user_roles').upsert(directPayload, { onConflict: 'email' });
+      } catch (directErr) {
+        console.warn('Direct user_roles upsert fallback:', directErr);
+      }
+
+      // 3. Assign role via Backend API service
       await userRoleService.assignRole({
         email: clientEmail.trim().toLowerCase(),
         role: 'client',
         department: 'Client Stakeholder',
-        notes: clientNotes || `Client Stakeholder for ${projectName}`,
+        notes: notesPayload,
         userId: createdUserId || undefined,
         name: clientName.trim(),
+        assignedByName: currentPmName,
         workspaceId: workspaceService.getActiveWorkspaceId(),
       });
 
@@ -203,7 +352,7 @@ export default function ProjectManagerDashboard() {
 
       showToast({
         title: 'Client Portal Access Granted',
-        description: `${clientName} now has verified access to /dashboard/client.`,
+        description: `${clientName.trim()} has been assigned by ${currentPmName}. ${createdUserId ? 'Verified in Supabase Auth.' : (authWarningNotice || 'Role record synchronized.')}`,
         variant: 'success',
       });
 
@@ -641,7 +790,12 @@ export default function ProjectManagerDashboard() {
               <Briefcase className="w-5 h-5 text-cyan-400" />
             </div>
             <div>
-              <h3 className="font-heading font-bold text-lg text-white">Client Portal & Stakeholder Access</h3>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h3 className="font-heading font-bold text-lg text-white">Client Portal & Stakeholder Access</h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 font-mono text-xs font-semibold">
+                  {clientStakeholders.length} {clientStakeholders.length === 1 ? 'Client Active' : 'Clients Active'}
+                </span>
+              </div>
               <p className="text-xs text-slate-400">External clients with executive portal viewing, deliverable approvals & change request rights</p>
             </div>
           </div>
@@ -660,7 +814,7 @@ export default function ProjectManagerDashboard() {
           </Button>
         </div>
 
-        {clientMembers.length === 0 ? (
+        {clientStakeholders.length === 0 ? (
           <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-center flex flex-col items-center justify-center">
             <Briefcase className="w-8 h-8 text-cyan-400 mb-2 opacity-60" />
             <h4 className="text-sm font-semibold text-white">No Client Stakeholders Added Yet</h4>
@@ -682,50 +836,94 @@ export default function ProjectManagerDashboard() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs min-w-[650px]">
+            <table className="w-full text-left text-xs min-w-[750px]">
               <thead>
                 <tr className="border-b border-white/10 text-slate-400 font-mono uppercase text-[10px]">
                   <th className="pb-3">Client Stakeholder</th>
-                  <th className="pb-3">Email Address</th>
-                  <th className="pb-3">Portal Access</th>
-                  <th className="pb-3">Status</th>
+                  <th className="pb-3">Added By (Project Manager)</th>
+                  <th className="pb-3">Assigned Project</th>
+                  <th className="pb-3">Portal URL</th>
+                  <th className="pb-3">Auth & Role Status</th>
                   <th className="pb-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
-                {clientMembers.map((c) => (
-                  <tr key={c.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3.5 font-bold text-white flex items-center gap-2">
-                      <img
-                        src={c.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
-                        alt={c.name}
-                        className="w-7 h-7 rounded-full object-cover border border-cyan-500/30"
-                      />
-                      <span>{c.name}</span>
-                    </td>
-                    <td className="py-3.5 font-mono text-cyan-300">{c.email}</td>
-                    <td className="py-3.5">
-                      <Badge variant="outline" className="border-cyan-500/30 text-cyan-300 text-[10px] font-mono">
-                        /dashboard/client
-                      </Badge>
-                    </td>
-                    <td className="py-3.5">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        Verified Active
-                      </span>
-                    </td>
-                    <td className="py-3.5 text-right">
-                      <Link
-                        href="/dashboard/client"
-                        className="inline-flex items-center gap-1 text-xs text-slate-300 hover:text-white font-medium px-2.5 py-1 rounded-lg bg-white/5 border border-white/10"
-                      >
-                        <span>Preview Portal</span>
-                        <ExternalLink className="w-3 h-3 text-cyan-400" />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
+                {clientStakeholders.map((c) => {
+                  const assignedProj = c.notes?.includes('Client Stakeholder for ')
+                    ? c.notes.replace('Client Stakeholder for ', '')
+                    : c.notes || 'Enterprise Sprint';
+                  const formattedDate = c.assignedAt
+                    ? new Date(c.assignedAt).toLocaleDateString(undefined, {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })
+                    : 'Active';
+
+                  return (
+                    <tr key={c.id || c.email} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="py-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-300 font-mono font-bold text-xs shrink-0">
+                            {c.name ? c.name.charAt(0).toUpperCase() : c.email.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <div className="font-bold text-white text-sm">{c.name || c.email.split('@')[0]}</div>
+                            <div className="font-mono text-slate-400 text-[11px]">{c.email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3.5">
+                        <div className="flex flex-col">
+                          <div className="flex items-center gap-1.5 text-slate-200 font-medium">
+                            <Shield className="w-3.5 h-3.5 text-cyan-400" />
+                            <span>{c.assignedByName || 'Project Manager'}</span>
+                          </div>
+                          <span className="font-mono text-[10px] text-slate-400">{formattedDate}</span>
+                        </div>
+                      </td>
+                      <td className="py-3.5">
+                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 font-mono text-[11px]">
+                          <FolderKanban className="w-3 h-3 text-cyan-400" />
+                          <span className="truncate max-w-[150px]">{assignedProj}</span>
+                        </div>
+                      </td>
+                      <td className="py-3.5">
+                        <Badge variant="outline" className="border-cyan-500/30 text-cyan-300 text-[10px] font-mono">
+                          /dashboard/client
+                        </Badge>
+                      </td>
+                      <td className="py-3.5">
+                        <div className="flex flex-col gap-0.5">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            Verified Active
+                          </span>
+                          {c.userId ? (
+                            <span className="font-mono text-[9px] text-slate-400">
+                              UID: {c.userId.substring(0, 10)}...
+                            </span>
+                          ) : (
+                            <span className="font-mono text-[9px] text-amber-400">
+                              Role Synced in user_roles
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3.5 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <Link
+                            href="/dashboard/client"
+                            className="inline-flex items-center gap-1 text-xs text-cyan-300 hover:text-white font-medium px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 transition-colors"
+                          >
+                            <span>Preview Portal</span>
+                            <ExternalLink className="w-3 h-3 text-cyan-400" />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

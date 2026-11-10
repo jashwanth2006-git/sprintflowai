@@ -75,15 +75,10 @@ const TEAM_MEMBERS: TeamMember[] = [
 
 export default function TeamPage() {
   return (
-    <div className="relative min-h-screen bg-[#0B0F19] text-[#94A3B8] overflow-x-hidden selection:bg-indigo-600 selection:text-white font-sans">
+    <div className="relative min-h-screen bg-ink text-text selection:bg-signal selection:text-signal-ink overflow-x-hidden font-sans">
       
-      {/* Background Ambient Mesh Orbs */}
-      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-        <div className="absolute -top-[10%] left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-gradient-to-tr from-blue-600/25 via-indigo-600/25 to-purple-600/25 rounded-full blur-[140px] opacity-70" />
-        <div className="absolute top-[35%] right-[5%] w-[450px] h-[450px] bg-cyan-500/15 rounded-full blur-[120px]" />
-        <div className="absolute top-[65%] left-[5%] w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[130px]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-80" />
-      </div>
+      {/* 1px Faint Grid Overlay across team page */}
+      <div className="fixed inset-0 pointer-events-none -z-10 bg-grid-faint opacity-60" />
 
       {/* Floating Header Navigation */}
       <Navbar />
@@ -92,27 +87,28 @@ export default function TeamPage() {
       <main className="pt-32 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header Hero Section */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-purple-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-md">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            <span>AVN Institute of Engineering and Technology • CSE (AI&ML)</span>
+        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
+          <div className="inline-block mb-2">
+            <span className="font-mono text-xs uppercase tracking-wider text-muted">
+              <span className="text-signal font-bold">01</span> — THE BUILDERS & RESEARCHERS
+            </span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-extrabold text-white tracking-tight leading-[1.1]">
-            Meet the Builders of <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">SprintFlow AI</span>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-text tracking-tight leading-[1.1]">
+            Meet the Builders of <span className="text-signal">SprintFlow AI</span>
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
-            Developed under the esteemed guidance of <strong className="text-white">Assistant Professor CH. JYOTHI</strong> by the Department of Computer Science and Engineering (AI&ML), AVN Institute of Engineering and Technology, Hyderabad.
+          <p className="text-base sm:text-lg text-muted leading-relaxed">
+            Developed under the esteemed guidance of <strong className="text-text">Assistant Professor CH. JYOTHI</strong> by the Department of Computer Science and Engineering (AI&ML), AVN Institute of Engineering and Technology, Hyderabad.
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400 font-mono">
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/60 border border-white/5">
-              <Building2 className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-xs text-muted font-mono">
+            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-line">
+              <Building2 className="w-3.5 h-3.5 text-signal" />
               AVNIET, Hyderabad, India
             </span>
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/60 border border-white/5">
-              <GraduationCap className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-line">
+              <GraduationCap className="w-3.5 h-3.5 text-signal" />
               B.Tech Major Project • CSE (AI&ML)
             </span>
           </div>
@@ -127,33 +123,22 @@ export default function TeamPage() {
             return (
               <div
                 key={member.id}
-                className={`group relative rounded-3xl p-5 backdrop-blur-xl shadow-xl transition-all duration-300 flex flex-col items-center text-center ${
+                className={`group relative rounded-2xl p-5 border transition-all duration-200 flex flex-col items-center text-center bg-surface ${
                   isGuide
-                    ? 'bg-gradient-to-b from-amber-500/[0.08] via-[#0F172A]/90 to-[#0F172A]/90 border border-amber-500/30 hover:border-amber-400/60 shadow-amber-500/10 hover:shadow-amber-500/20'
+                    ? 'border-warn/40 hover:border-warn'
                     : isTeamLead
-                    ? 'bg-gradient-to-b from-cyan-500/[0.08] via-[#0F172A]/90 to-[#0F172A]/90 border border-cyan-500/30 hover:border-cyan-400/60 shadow-cyan-500/10 hover:shadow-cyan-500/20'
-                    : 'bg-[#0F172A]/80 border border-white/10 hover:border-indigo-500/50 shadow-indigo-500/10 hover:shadow-indigo-500/20'
+                    ? 'border-signal/40 hover:border-signal'
+                    : 'border-line hover:border-line/80'
                 }`}
               >
-                {/* Top Glow on Hover */}
-                <div
-                  className={`absolute inset-0 rounded-3xl bg-gradient-to-b opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${
-                    isGuide
-                      ? 'from-amber-500/10 via-transparent to-transparent'
-                      : isTeamLead
-                      ? 'from-cyan-500/10 via-transparent to-transparent'
-                      : 'from-indigo-500/10 via-transparent to-transparent'
-                  }`}
-                />
-
                 {/* 1. Member Avatar / Photo Frame */}
                 <div
-                  className={`relative w-full aspect-square mb-5 rounded-2xl overflow-hidden border flex items-center justify-center group-hover:scale-[1.02] transition-transform duration-300 shadow-inner ${
+                  className={`relative w-full aspect-square mb-5 rounded-xl overflow-hidden border flex items-center justify-center bg-surface-2 ${
                     isGuide
-                      ? 'bg-gradient-to-tr from-amber-950/40 via-slate-900 to-slate-900 border-amber-500/30'
+                      ? 'border-warn/30'
                       : isTeamLead
-                      ? 'bg-gradient-to-tr from-cyan-950/40 via-slate-900 to-slate-900 border-cyan-500/30'
-                      : 'bg-gradient-to-tr from-slate-900 via-slate-800 to-slate-900 border-white/10'
+                      ? 'border-signal/30'
+                      : 'border-line'
                   }`}
                 >
                   {member.image ? (
@@ -166,17 +151,17 @@ export default function TeamPage() {
                   ) : (
                     <div className="flex flex-col items-center justify-center gap-2 text-center p-3">
                       <div
-                        className={`w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-bold font-heading text-white shadow-lg ${
+                        className={`w-16 h-16 rounded-xl flex items-center justify-center text-xl font-bold font-mono ${
                           isGuide
-                            ? 'bg-gradient-to-tr from-amber-500 via-orange-500 to-yellow-500 shadow-amber-500/30 ring-2 ring-amber-400/30'
+                            ? 'bg-warn/15 text-warn border border-warn/30'
                             : isTeamLead
-                            ? 'bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 shadow-cyan-500/30 ring-2 ring-cyan-400/30'
-                            : 'bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 shadow-indigo-500/30'
+                            ? 'bg-signal/15 text-signal border border-signal/30'
+                            : 'bg-surface text-text border border-line'
                         }`}
                       >
                         {member.initials}
                       </div>
-                      <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">
+                      <span className="text-[10px] font-mono text-muted uppercase tracking-wider">
                         Photo Placeholder
                       </span>
                     </div>
@@ -184,27 +169,19 @@ export default function TeamPage() {
                 </div>
 
                 {/* 2. Member Name */}
-                <h3
-                  className={`text-base font-heading font-bold tracking-tight mb-2 transition-colors ${
-                    isGuide
-                      ? 'text-white group-hover:text-amber-300'
-                      : isTeamLead
-                      ? 'text-white group-hover:text-cyan-300'
-                      : 'text-white group-hover:text-indigo-300'
-                  }`}
-                >
+                <h3 className="text-sm font-semibold tracking-tight text-text mb-2">
                   {member.name}
                 </h3>
 
                 {/* 3. Member Role Badge */}
                 <div className="mt-auto pt-1">
                   <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-wide border shadow-sm ${
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border ${
                       isGuide
-                        ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                        ? 'bg-warn/10 text-warn border-warn/30'
                         : isTeamLead
-                        ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
-                        : 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30'
+                        ? 'bg-signal/10 text-signal border-signal/30'
+                        : 'bg-surface-2 text-muted border-line'
                     }`}
                   >
                     {member.role}
@@ -217,48 +194,46 @@ export default function TeamPage() {
         </div>
 
         {/* Values & Principles Section */}
-        <div className="rounded-3xl p-8 sm:p-12 bg-gradient-to-b from-[#0F172A] to-[#0B0F19] border border-white/10 relative overflow-hidden mb-20 shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none" />
-
+        <div className="rounded-3xl p-8 sm:p-12 bg-surface border border-line relative overflow-hidden mb-20 shadow-xl">
           <div className="max-w-2xl mb-10">
-            <Badge variant="outline" size="sm" className="mb-3 border-indigo-500/40 text-indigo-400">
-              Core Philosophy
-            </Badge>
-            <h2 className="text-3xl font-heading font-bold text-white mb-3">
+            <span className="font-mono text-xs uppercase tracking-wider text-signal block mb-2">
+              CORE PHILOSOPHY
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-text mb-3">
               How We Engineer Autonomous Agile
             </h2>
-            <p className="text-sm text-slate-400 leading-relaxed">
+            <p className="text-sm text-muted leading-relaxed">
               Our engineering philosophy blends human domain mastery with resilient, multi-agent AI loops to eliminate sprint friction.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
-                <ShieldCheck className="w-5 h-5" />
+            <div className="p-6 rounded-2xl bg-surface-2 border border-line space-y-3">
+              <div className="w-9 h-9 rounded-lg bg-surface border border-line flex items-center justify-center text-signal">
+                <ShieldCheck className="w-4 h-4" />
               </div>
-              <h4 className="text-base font-heading font-bold text-white">Zero Hallucination Grounding</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h4 className="text-sm font-semibold text-text">Zero Hallucination Grounding</h4>
+              <p className="text-xs text-muted leading-relaxed">
                 Knowledge agents cite exact document chunk references and refuse ungrounded queries, ensuring reliable technical facts.
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-                <Cpu className="w-5 h-5" />
+            <div className="p-6 rounded-2xl bg-surface-2 border border-line space-y-3">
+              <div className="w-9 h-9 rounded-lg bg-surface border border-line flex items-center justify-center text-signal">
+                <Cpu className="w-4 h-4" />
               </div>
-              <h4 className="text-base font-heading font-bold text-white">Human-in-the-Loop Governance</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h4 className="text-sm font-semibold text-text">Human-in-the-Loop Governance</h4>
+              <p className="text-xs text-muted leading-relaxed">
                 AI agents generate user stories, code suggestions, and action items, but human engineers maintain absolute approval authority.
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400">
-                <HeartHandshake className="w-5 h-5" />
+            <div className="p-6 rounded-2xl bg-surface-2 border border-line space-y-3">
+              <div className="w-9 h-9 rounded-lg bg-surface border border-line flex items-center justify-center text-signal">
+                <HeartHandshake className="w-4 h-4" />
               </div>
-              <h4 className="text-base font-heading font-bold text-white">Multi-Role Harmony</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h4 className="text-sm font-semibold text-text">Multi-Role Harmony</h4>
+              <p className="text-xs text-muted leading-relaxed">
                 Platform Admin, PMs, Developers, QA, and Clients each have tailored views designed specifically for their agile responsibilities.
               </p>
             </div>
@@ -266,22 +241,22 @@ export default function TeamPage() {
         </div>
 
         {/* Join Us / CTA Section */}
-        <div className="text-center py-12 px-6 rounded-3xl bg-gradient-to-r from-blue-600/10 via-indigo-600/10 to-purple-600/10 border border-indigo-500/20 backdrop-blur-md">
-          <h3 className="text-2xl sm:text-3xl font-heading font-bold text-white mb-3">
+        <div className="text-center py-12 px-6 rounded-3xl bg-surface border border-line">
+          <h3 className="text-xl sm:text-2xl font-bold text-text mb-3">
             Want to collaborate with our team?
           </h3>
-          <p className="text-sm text-slate-400 max-w-xl mx-auto mb-6">
+          <p className="text-sm text-muted max-w-xl mx-auto mb-6">
             We are always excited to connect with engineers, researchers, and partners passionate about the future of AI-driven project management.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/register">
-              <Button size="lg" className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-90 text-white font-semibold rounded-full px-8 shadow-xl shadow-indigo-500/25">
+              <Button size="lg" className="rounded-full px-7 font-mono text-xs">
                 <span>Start Free Trial</span>
-                <ArrowRight className="w-4 h-4 ml-2" />
+                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Button>
             </Link>
             <Link href="/pricing">
-              <Button size="lg" variant="outline" className="border-white/10 hover:bg-white/[0.05] text-slate-200 rounded-full px-8">
+              <Button size="lg" variant="outline" className="rounded-full px-7 font-mono text-xs">
                 View Pricing
               </Button>
             </Link>

@@ -283,9 +283,9 @@ export function AiMonitoringCenter() {
         {/* TAB 1: 6-AGENT HEALTH MATRIX */}
         <TabsContent value="overview" className="space-y-6 mt-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {(agents || []).map((agent) => (
+            {(agents || []).map((agent, aIdx) => (
               <GlassCard 
-                key={agent.id} 
+                key={`agent-${agent?.id || ''}-${aIdx}`} 
                 className={`p-5 border transition-all ${
                   agent.status === 'active' 
                     ? 'border-slate-800 hover:border-cyan-500/40' 
@@ -370,7 +370,7 @@ export function AiMonitoringCenter() {
 
               <div className="grid grid-cols-6 gap-3 pt-3">
                 {metrics.timeSeries.map((ts: any, idx: number) => (
-                  <div key={idx} className="bg-slate-900/60 p-3 rounded-xl border border-slate-800 text-center">
+                  <div key={`metrics-ts-${ts?.time || ''}-${idx}`} className="bg-slate-900/60 p-3 rounded-xl border border-slate-800 text-center">
                     <span className="text-[11px] text-slate-500 font-mono block mb-1">{ts.time}</span>
                     <span className="text-sm font-bold text-white block">{(ts.tokens / 1000).toFixed(0)}k</span>
                     <span className="text-[11px] text-emerald-400 font-mono block mt-0.5">${ts.cost}</span>
@@ -440,9 +440,9 @@ export function AiMonitoringCenter() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
-                  {filteredExecutions.map((exec) => (
+                  {filteredExecutions.map((exec, eIdx) => (
                     <tr 
-                      key={exec.id} 
+                      key={`exec-${exec?.id || exec?._id || ''}-${eIdx}`} 
                       className="hover:bg-slate-800/30 transition-colors cursor-pointer"
                       onClick={() => setInspectExecution(exec)}
                     >
@@ -512,8 +512,8 @@ export function AiMonitoringCenter() {
         {/* TAB 3: LANGGRAPH WORKFLOWS */}
         <TabsContent value="workflows" className="space-y-4 mt-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {(workflows || []).map((wf) => (
-              <GlassCard key={wf.id} className="p-5 border-slate-800 space-y-4">
+            {(workflows || []).map((wf, wIdx) => (
+              <GlassCard key={`wf-${wf?.id || ''}-${wIdx}`} className="p-5 border-slate-800 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -534,7 +534,7 @@ export function AiMonitoringCenter() {
                   </span>
                   <div className="space-y-2">
                     {(wf?.nodes || []).map((node, nIdx) => (
-                      <div key={nIdx} className="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
+                      <div key={`wf-${wf?.id || wIdx}-node-${node?.agentName || ''}-${nIdx}`} className="p-2.5 bg-slate-900/80 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                           <span className="font-medium text-slate-200">{node.agentName}</span>
@@ -557,8 +557,8 @@ export function AiMonitoringCenter() {
         {/* TAB 4: ERROR TRIAGE & RETRIES */}
         <TabsContent value="errors" className="space-y-4 mt-4">
           <div className="space-y-3">
-            {(errors || []).map((err) => (
-              <GlassCard key={err.id} className="p-5 border-rose-500/30 bg-rose-500/5 space-y-3">
+            {(errors || []).map((err, errIdx) => (
+              <GlassCard key={`err-${err?.id || ''}-${errIdx}`} className="p-5 border-rose-500/30 bg-rose-500/5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <Badge variant="destructive" size="sm">{err.errorCategory}</Badge>

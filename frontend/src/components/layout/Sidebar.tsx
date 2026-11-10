@@ -104,32 +104,24 @@ export function Sidebar({
       {/* Sidebar Container (Slide-out Drawer) */}
       <aside
         className={cn(
-          'fixed top-0 bottom-0 left-0 z-50 bg-[#0B0F19] border-r border-white/10 flex flex-col justify-between transition-transform duration-200 w-72 shadow-2xl',
+          'fixed top-0 bottom-0 left-0 z-50 bg-surface border-r border-line flex flex-col justify-between transition-transform duration-200 w-72 shadow-2xl',
           isOpen ? 'translate-x-0' : '-translate-x-full',
           className
         )}
       >
         <div>
           {/* Logo Header */}
-          <div className="h-16 flex items-center justify-between px-4 sm:px-5 border-b border-white/10">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 p-[1.5px] shadow-lg shadow-indigo-500/25 shrink-0">
-                <div className="w-full h-full bg-white/95 rounded-[9px] flex items-center justify-center p-1 overflow-hidden">
-                  <Image
-                    src="/logo.png"
-                    alt="SprintFlow AI Logo"
-                    width={28}
-                    height={28}
-                    className="object-contain"
-                  />
-                </div>
+          <div className="h-16 flex items-center justify-between px-4 sm:px-5 border-b border-line">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="w-7 h-7 rounded-lg bg-signal text-signal-ink flex items-center justify-center font-mono font-black text-xs shadow-sm shrink-0">
+                SF
               </div>
               {!isCollapsed && (
                 <div className="flex flex-col">
-                  <span className="font-heading font-bold text-lg text-white tracking-tight leading-tight">
-                    SprintFlow <span className="text-gradient">AI</span>
+                  <span className="font-semibold text-base text-text tracking-tight leading-tight">
+                    SprintFlow <span className="font-mono text-xs text-muted font-normal">AI</span>
                   </span>
-                  <span className={cn('text-[10px] font-mono font-semibold tracking-wider uppercase', roleMeta.iconColor)}>
+                  <span className={cn('text-[10px] font-mono font-semibold tracking-wider uppercase text-muted')}>
                     {roleMeta.name}
                   </span>
                 </div>
@@ -140,7 +132,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                className="hidden lg:flex p-1.5 rounded-lg text-muted hover:text-text hover:bg-surface-2 transition-colors cursor-pointer"
                 title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               >
                 {isCollapsed ? (
@@ -157,7 +149,7 @@ export function Sidebar({
             {activeSections.map((section) => (
               <div key={section.title} className="space-y-1">
                 {!isCollapsed && (
-                  <span className="px-3 text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="px-3 text-[10px] font-mono font-bold text-muted uppercase tracking-wider block mb-1">
                     {section.title}
                   </span>
                 )}
@@ -179,8 +171,8 @@ export function Sidebar({
                       className={cn(
                         'flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-colors group relative',
                         isActive
-                          ? 'bg-gradient-to-r from-blue-600/20 via-indigo-600/20 to-purple-600/20 text-white border border-indigo-500/30 shadow-md shadow-indigo-950/50 font-semibold'
-                          : 'text-slate-400 hover:text-white hover:bg-white/[0.04]',
+                          ? 'bg-signal/15 text-text border border-signal/40 font-semibold'
+                          : 'text-muted hover:text-text hover:bg-surface-2',
                         isCollapsed && 'justify-center px-0'
                       )}
                     >
@@ -188,8 +180,8 @@ export function Sidebar({
                         className={cn(
                           'w-4 h-4 shrink-0 transition-colors',
                           isActive
-                            ? 'text-indigo-400'
-                            : 'text-slate-400 group-hover:text-slate-200'
+                            ? 'text-signal'
+                            : 'text-muted group-hover:text-text'
                         )}
                       />
 
@@ -216,19 +208,18 @@ export function Sidebar({
         </div>
 
         {/* Sidebar Footer Badge */}
-        <div className="p-3 border-t border-white/10">
+        <div className="p-3 border-t border-line">
           {!isCollapsed ? (
             <div
               className={cn(
-                'p-3 rounded-2xl glass-panel border text-center transition-colors',
-                roleMeta.badgeBg
+                'p-3 rounded-2xl border border-line bg-surface-2 text-center transition-colors'
               )}
             >
-              <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-white">
-                <RoleIcon className={cn('w-3.5 h-3.5', roleMeta.iconColor)} />
+              <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-text">
+                <RoleIcon className={cn('w-3.5 h-3.5 text-signal')} />
                 <span>{roleMeta.name}</span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-0.5 font-mono">
+              <p className="text-[10px] text-muted mt-0.5 font-mono">
                 {roleMeta.statusNote}
               </p>
             </div>
@@ -236,12 +227,11 @@ export function Sidebar({
             <div className="flex justify-center p-1">
               <div
                 className={cn(
-                  'w-8 h-8 rounded-xl flex items-center justify-center border',
-                  roleMeta.badgeBg
+                  'w-8 h-8 rounded-xl flex items-center justify-center border border-line bg-surface-2'
                 )}
                 title={roleMeta.name}
               >
-                <RoleIcon className={cn('w-4 h-4', roleMeta.iconColor)} />
+                <RoleIcon className="w-4 h-4 text-signal" />
               </div>
             </div>
           )}

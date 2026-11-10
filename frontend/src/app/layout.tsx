@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SprintFlow AI | Agentic AI Powered Agile Project Management Platform',
+  title: 'SprintFlow AI | Autonomous Agile Project Lifecycle Platform',
   description:
-    'SprintFlow AI transforms Agile project management using autonomous AI agents that automate sprint planning, backlog refinement, task orchestration, risk analysis, and project insights.',
+    'Six autonomous AI agents orchestrate sprint planning, backlog refinement, automated QA, and predictive delivery risk for high-velocity engineering squads.',
 };
 
 export default function RootLayout({
@@ -26,11 +26,11 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#0B0F19] text-[#94A3B8] font-sans selection:bg-indigo-600 selection:text-white overflow-x-hidden">
+      <body className="min-h-screen bg-[#0A0A0B] text-[#8A8A93] font-sans selection:bg-[#C6FF3D] selection:text-[#0A0A0B] overflow-x-hidden">
         {children}
       </body>
     </html>

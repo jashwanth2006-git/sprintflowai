@@ -10,24 +10,24 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-white hover:bg-primary/90 shadow-md shadow-indigo-600/20",
+        default: "bg-signal text-signal-ink hover:brightness-105 font-semibold shadow-sm shadow-signal/15",
         gradient:
-          "bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white hover:opacity-95 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 border-indigo-400/20",
+          "bg-signal text-signal-ink hover:brightness-105 font-semibold shadow-md shadow-signal/20",
         cyan:
           "bg-cyan-500 text-slate-950 font-semibold hover:bg-cyan-400 shadow-md shadow-cyan-500/20",
         emerald:
           "bg-emerald-600 text-white hover:bg-emerald-500 shadow-md shadow-emerald-600/20",
         glass:
-          "glass-panel text-slate-200 hover:text-white hover:bg-white/[0.08] border-white/10 hover:border-white/20 shadow-sm",
+          "bg-surface text-text hover:bg-surface-2 border border-line shadow-sm",
         outline:
-          "border-white/15 bg-transparent text-slate-200 hover:bg-white/[0.05] hover:text-white",
+          "border border-line bg-transparent text-text hover:bg-surface-2 hover:border-muted/40",
         secondary:
-          "bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white border-white/5",
+          "bg-surface-2 text-text hover:bg-surface border border-line",
         ghost:
-          "hover:bg-white/[0.06] text-slate-300 hover:text-white",
+          "hover:bg-surface-2 text-muted hover:text-text",
         destructive:
-          "bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 focus-visible:ring-rose-500/40",
-        link: "text-indigo-400 underline-offset-4 hover:underline p-0 h-auto",
+          "bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25 focus-visible:ring-danger/40",
+        link: "text-signal underline-offset-4 hover:underline p-0 h-auto font-mono",
       },
       size: {
         default: "h-9 gap-2 px-4 py-2 text-sm",

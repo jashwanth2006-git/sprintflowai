@@ -29,6 +29,7 @@ export const userRoleService = {
     userId?: string;
     name?: string;
     workspaceId?: string;
+    assignedByName?: string;
   }): Promise<UserRoleRecord | null> {
     try {
       const res = await apiClient.post<UserRoleRecord>('/user-roles/assign', data);

@@ -40,20 +40,21 @@ export default function FAQ() {
       
       {/* FAQ Header */}
       <div className="text-center mb-12">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-950/40 text-indigo-300 text-xs font-mono mb-4">
-          <HelpCircle className="w-3.5 h-3.5 text-indigo-400" />
-          <span>FREQUENTLY ASKED QUESTIONS</span>
+        <div className="inline-block mb-3">
+          <span className="font-mono text-xs uppercase tracking-wider text-muted">
+            <span className="text-signal font-bold">03</span> — FREQUENTLY ASKED QUESTIONS
+          </span>
         </div>
-        <h2 className="font-heading font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-tight">
-          Got <span className="text-gradient">Questions?</span> We have Answers.
+        <h2 className="font-bold text-3xl sm:text-5xl text-text tracking-tight leading-tight">
+          Got questions? <span className="text-signal">We have answers.</span>
         </h2>
-        <p className="mt-4 text-slate-400 text-base sm:text-lg">
-          Everything you need to know about SprintFlow AI subscriptions and features.
+        <p className="mt-4 text-muted text-base sm:text-lg">
+          Everything you need to know about SprintFlow AI subscriptions, agents, and security.
         </p>
       </div>
 
       {/* Accordion List */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         {faqs.map((faq, index) => {
           const isOpen = openIndex === index;
           return (
@@ -63,22 +64,22 @@ export default function FAQ() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: index * 0.08 }}
-              className={`rounded-2xl glass-panel border transition-all duration-300 overflow-hidden ${
+              className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                 isOpen
-                  ? 'border-indigo-500/50 bg-slate-900/90 shadow-lg shadow-indigo-950/50'
-                  : 'border-white/10 bg-[#0F172A]/60 hover:border-white/20'
+                  ? 'border-signal/50 bg-surface-2 shadow-lg shadow-signal/5'
+                  : 'border-line bg-surface hover:border-line/80'
               }`}
             >
               <button
                 onClick={() => setOpenIndex(isOpen ? null : index)}
-                className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4"
+                className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer"
               >
-                <span className="font-heading font-bold text-base sm:text-lg text-white">
+                <span className="font-semibold text-base sm:text-lg text-text">
                   {faq.question}
                 </span>
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-300 ${
-                    isOpen ? 'bg-indigo-500/20 text-indigo-400 rotate-180' : 'bg-slate-800 text-slate-400'
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform duration-200 ${
+                    isOpen ? 'bg-signal/20 text-signal rotate-180' : 'bg-surface-2 text-muted'
                   }`}
                 >
                   <ChevronDown className="w-4 h-4" />
@@ -93,7 +94,7 @@ export default function FAQ() {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <div className="px-5 sm:px-6 pb-6 pt-0 text-slate-300 text-xs sm:text-sm leading-relaxed border-t border-white/[0.06] mt-1 pt-4">
+                    <div className="px-5 sm:px-6 pb-6 text-muted text-xs sm:text-sm leading-relaxed border-t border-line pt-4">
                       {faq.answer}
                     </div>
                   </motion.div>

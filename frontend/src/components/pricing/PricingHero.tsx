@@ -1,21 +1,20 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Sparkles, ShieldCheck, Zap } from 'lucide-react';
+import { ShieldCheck, Zap } from 'lucide-react';
+import SectionLabel from '@/components/ui/SectionLabel';
 
 export default function PricingHero() {
   return (
     <div className="text-center max-w-4xl mx-auto pt-16 pb-6 relative z-10 px-4">
-      {/* Small Badge */}
+      {/* Section Label */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel border border-indigo-500/30 bg-indigo-950/40 text-indigo-300 text-xs sm:text-sm font-medium mb-8 shadow-lg shadow-indigo-500/10 backdrop-blur-xl"
+        className="mb-6 inline-block"
       >
-        <Sparkles className="w-4 h-4 text-cyan-400" />
-        <span className="font-mono tracking-wide">💎 FLEXIBLE PRICING</span>
-        <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping ml-1" />
+        <SectionLabel number="01" label="FLEXIBLE PRICING" />
       </motion.div>
 
       {/* Heading */}
@@ -23,14 +22,9 @@ export default function PricingHero() {
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.1 }}
-        className="font-heading font-extrabold text-4xl sm:text-6xl md:text-7xl tracking-tight text-white leading-[1.1] max-w-4xl mx-auto"
+        className="font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight text-text leading-[1.1] max-w-4xl mx-auto"
       >
-        Choose the{' '}
-        <span className="text-gradient relative inline-block">
-          Perfect Plan
-          <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 rounded-full shadow-lg shadow-indigo-500/50" />
-        </span>{' '}
-        for Every Team
+        Choose the <span className="text-signal">perfect plan</span> for every team
       </motion.h1>
 
       {/* Subtitle */}
@@ -38,9 +32,9 @@ export default function PricingHero() {
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.2 }}
-        className="mt-6 text-base sm:text-xl text-slate-300/90 max-w-2xl mx-auto leading-relaxed font-normal"
+        className="mt-6 text-base sm:text-lg text-muted max-w-2xl mx-auto leading-relaxed font-normal"
       >
-        Scale your Agile workflow with powerful AI agents. Start for free and upgrade whenever your team grows.
+        Scale your Agile workflow with autonomous AI agents. Start free and upgrade whenever your team needs dedicated capacity.
       </motion.p>
 
       {/* Trust Badges */}
@@ -48,21 +42,23 @@ export default function PricingHero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8, delay: 0.3 }}
-        className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm text-slate-400 font-medium"
+        className="mt-8 flex flex-wrap items-center justify-center gap-6 font-mono text-xs text-muted"
       >
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <ShieldCheck className="w-3.5 h-3.5 text-signal" />
           <span>14-Day Free Trial</span>
         </div>
+        <span className="text-line">·</span>
         <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-cyan-400" />
-          <span>Instant Setup</span>
+          <Zap className="w-3.5 h-3.5 text-signal" />
+          <span>Instant Provisioning</span>
         </div>
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-purple-400" />
+        <span className="text-line">·</span>
+        <div>
           <span>Cancel Anytime</span>
         </div>
       </motion.div>
     </div>
   );
 }
+

@@ -1,56 +1,46 @@
 import Navbar from '@/components/landing/Navbar';
 import Hero from '@/components/landing/Hero';
-import Dashboard from '@/components/landing/Dashboard';
-import Features from '@/components/landing/Features';
-import Agents from '@/components/landing/Agents';
-import Workflow from '@/components/landing/Workflow';
-import DashboardPreview from '@/components/landing/DashboardPreview';
-import { RoleCapabilities } from '@/components/landing/RoleCapabilities';
-import Stats from '@/components/landing/Stats';
-import CTA from '@/components/landing/CTA';
+import LogoStrip from '@/components/landing/LogoStrip';
+import BentoGrid from '@/components/landing/BentoGrid';
+import Lifecycle from '@/components/landing/Lifecycle';
+import RoleShowcase from '@/components/landing/RoleShowcase';
+import Proof from '@/components/landing/Proof';
+import FinalCta from '@/components/landing/FinalCta';
 import Footer from '@/components/landing/Footer';
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-[#0B0F19] text-[#94A3B8] overflow-x-hidden selection:bg-indigo-600 selection:text-white">
-      {/* Aurora Ambient Mesh Background */}
-      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-        <div className="absolute -top-[20%] left-[20%] w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-[140px]" />
-        <div className="absolute top-[40%] right-[10%] w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[140px]" />
-        <div className="absolute top-[70%] left-[10%] w-[550px] h-[550px] bg-indigo-600/10 rounded-full blur-[140px]" />
-      </div>
+    <div className="relative min-h-screen bg-ink text-text selection:bg-signal selection:text-signal-ink overflow-x-hidden">
+      {/* 1px Faint Grid Overlay across the entire landing page */}
+      <div className="fixed inset-0 pointer-events-none -z-10 bg-grid-faint opacity-60" />
 
-      {/* Floating Header Navbar */}
+      {/* [01] Floating Pill Navbar */}
       <Navbar />
 
-      {/* Hero Section */}
-      <Hero />
+      <main className="relative">
+        {/* [02] Hero with Live Agent Console */}
+        <Hero />
 
-      {/* Hero Interactive Dashboard Mockup */}
-      <Dashboard />
+        {/* [03] Infinite Logo Strip */}
+        <LogoStrip />
 
-      {/* Core Features Cards */}
-      <Features />
+        {/* [04] Bento Grid: The Agent Mesh (6 agents & 6 interactive visuals) */}
+        <BentoGrid />
 
-      {/* Autonomous AI Agents Grid */}
-      <Agents />
+        {/* [05] Scroll-Driven Sprint Lifecycle (Idea to Insight) */}
+        <Lifecycle />
 
-      {/* End-to-End Workflow Timeline */}
-      <Workflow />
+        {/* [06] Role Showcase: Interactive Sprint Cockpit */}
+        <RoleShowcase />
 
-      {/* Interactive Dashboard Workspace Preview */}
-      <DashboardPreview />
+        {/* [07] Data-Driven Proof: 4 Counting Metrics & Customer Quote */}
+        <Proof />
 
-      {/* Role-Based Capabilities Matrix */}
-      <RoleCapabilities />
+        {/* [08] Final Interactive Feature Input CTA */}
+        <FinalCta />
+      </main>
 
-      {/* Key Metric Statistics */}
-      <Stats />
-
-      {/* Call to Action Container */}
-      <CTA />
-
-      {/* Site Footer */}
+      {/* Footer with Operational Status & Link Directory */}
       <Footer />
     </div>
   );

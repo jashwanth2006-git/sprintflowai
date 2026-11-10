@@ -940,15 +940,20 @@ export interface ClientDashboardData {
 export interface UserRoleRecord {
   id: string;
   userId?: string;
+  user_id?: string;
   email: string;
   role: RoleType | null;
   status: 'unassigned' | 'pending' | 'assigned' | 'revoked' | 'suspended';
   assignedBy?: string;
   assignedByName?: string;
+  assigned_by_name?: string;
   assignedAt?: string;
+  assigned_at?: string;
   workspaceId?: string;
+  workspace_id?: string;
   department?: string;
   notes?: string;
+  name?: string;
   createdAt: string;
   updatedAt: string;
 }

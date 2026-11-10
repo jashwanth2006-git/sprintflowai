@@ -5,10 +5,30 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: #0B0F19;
-  --color-foreground: #F8FAFC;
-  --font-sans: var(--font-inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  --font-heading: var(--font-space-grotesk, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  --color-ink: #0A0A0B;
+  --color-surface: #121214;
+  --color-surface-2: #1A1A1D;
+  --color-line: #26262A;
+  --color-text: #EDEDEF;
+  --color-muted: #8A8A93;
+  --color-signal: #C6FF3D;
+  --color-signal-ink: #0A0A0B;
+  --color-ok: #34D399;
+  --color-warn: #FBBF24;
+  --color-danger: #F87171;
+
+  --color-agent-po: #7DD3FC;
+  --color-agent-sm: #C4B5FD;
+  --color-agent-qa: #FCA5A5;
+  --color-agent-meeting: #FDE68A;
+  --color-agent-knowledge: #86EFAC;
+  --color-agent-risk: #FDBA74;
+
+  --color-background: #0A0A0B;
+  --color-foreground: #EDEDEF;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-brand-blue: #2563EB;
   --color-brand-indigo: #4F46E5;
@@ -20,116 +40,92 @@
 :root {
   --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-space-grotesk: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --background: #0B0F19;
-  --foreground: #F8FAFC;
-  --card: rgba(30, 41, 59, 0.6);
-  --card-foreground: #F8FAFC;
-  --popover: #0F172A;
-  --popover-foreground: #F8FAFC;
-  --primary: #4F46E5;
-  --primary-foreground: #FFFFFF;
-  --secondary: #1E293B;
-  --secondary-foreground: #F8FAFC;
-  --muted: #1E293B;
-  --muted-foreground: #94A3B8;
-  --accent: #06B6D4;
-  --accent-foreground: #0B0F19;
-  --destructive: #EF4444;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.08);
-  --ring: #4F46E5;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --background: #0A0A0B;
+  --foreground: #EDEDEF;
+  --card: #121214;
+  --card-foreground: #EDEDEF;
+  --popover: #121214;
+  --popover-foreground: #EDEDEF;
+  --primary: #C6FF3D;
+  --primary-foreground: #0A0A0B;
+  --secondary: #1A1A1D;
+  --secondary-foreground: #EDEDEF;
+  --muted: #1A1A1D;
+  --muted-foreground: #8A8A93;
+  --accent: #C6FF3D;
+  --accent-foreground: #0A0A0B;
+  --destructive: #F87171;
+  --border: #26262A;
+  --input: #26262A;
+  --ring: #C6FF3D;
   --radius: 0.75rem;
 }
 
 .dark {
-  --background: #0B0F19;
-  --foreground: #F8FAFC;
+  --background: #0A0A0B;
+  --foreground: #EDEDEF;
 }
 
 @layer base {
   * {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: #26262A;
   }
 
   body {
-    background-color: #0B0F19;
-    color: #94A3B8;
+    background-color: #0A0A0B;
+    color: #8A8A93;
     font-family: var(--font-inter), sans-serif;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-space-grotesk), sans-serif;
-    color: #F8FAFC;
+    color: #EDEDEF;
+    letter-spacing: -0.025em;
   }
 }
 
-/* Custom Utilities & Glassmorphism */
+/* Mission Control 1px Faint Grid */
+.bg-grid-faint {
+  background-image: linear-gradient(to right, rgba(38, 38, 42, 0.45) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(38, 38, 42, 0.45) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Custom Glass Utilities */
 .glass-panel {
-  background: rgba(30, 41, 59, 0.5);
+  background: rgba(18, 18, 20, 0.75);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid #26262A;
 }
 
 .glass-panel-glow {
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(18, 18, 20, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(198, 255, 61, 0.25);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 50%, #7C3AED 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-cyan {
-  background: linear-gradient(135deg, #38BDF8 0%, #06B6D4 50%, #3B82F6 100%);
+  background: linear-gradient(135deg, #EDEDEF 0%, #C6FF3D 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 @keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 30s linear infinite;
+  animation: marquee 25s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
-}
-
-@keyframes pulse-glow {
-
-  0%,
-  100% {
-    opacity: 0.4;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.8;
-    transform: scale(1.05);
-  }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 6s ease-in-out infinite;
 }

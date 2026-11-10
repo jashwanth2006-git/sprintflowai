@@ -26,17 +26,17 @@ export default function ComparisonTable() {
     if (typeof val === 'boolean') {
       return val ? (
         <div className="flex justify-center">
-          <div className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center">
+          <div className="w-5 h-5 rounded bg-signal/15 text-signal border border-signal/30 flex items-center justify-center">
             <Check className="w-3 h-3 stroke-[3]" />
           </div>
         </div>
       ) : (
         <div className="flex justify-center">
-          <Minus className="w-4 h-4 text-slate-600" />
+          <Minus className="w-4 h-4 text-muted/50" />
         </div>
       );
     }
-    return <span className="text-slate-200 font-medium">{val}</span>;
+    return <span className="text-text font-medium">{val}</span>;
   };
 
   return (
@@ -44,15 +44,16 @@ export default function ComparisonTable() {
       
       {/* Table Section Header */}
       <div className="text-center max-w-3xl mx-auto mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-indigo-500/30 bg-indigo-950/40 text-indigo-300 text-xs font-mono mb-4">
-          <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-          <span>DETAILED CAPABILITY MATRIX</span>
+        <div className="inline-block mb-3">
+          <span className="font-mono text-xs uppercase tracking-wider text-muted">
+            <span className="text-signal font-bold">02</span> — FEATURE MATRIX
+          </span>
         </div>
-        <h2 className="font-heading font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-tight">
-          Compare All <span className="text-gradient">Plans & Features</span>
+        <h2 className="font-bold text-3xl sm:text-5xl text-text tracking-tight leading-tight">
+          Compare all <span className="text-signal">plans & capabilities</span>
         </h2>
-        <p className="mt-4 text-slate-400 text-base sm:text-lg">
-          Detailed breakdown of tools, agent capabilities, limits, and enterprise support.
+        <p className="mt-4 text-muted text-base sm:text-lg">
+          Detailed breakdown of agent tools, workflow limits, and enterprise support.
         </p>
       </div>
 
@@ -62,40 +63,40 @@ export default function ComparisonTable() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6 }}
-        className="glass-panel-glow rounded-3xl border border-white/10 overflow-hidden shadow-2xl backdrop-blur-xl"
+        className="rounded-2xl border border-line bg-surface overflow-hidden shadow-xl"
       >
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[700px]">
             {/* Header Row */}
             <thead>
-              <tr className="border-b border-white/10 bg-slate-950/80 text-white font-heading font-bold">
-                <th className="p-5 sm:p-6 w-1/3 text-sm sm:text-base">Features</th>
-                <th className="p-5 sm:p-6 text-center text-slate-300 w-1/6">Starter</th>
-                <th className="p-5 sm:p-6 text-center text-indigo-400 w-1/6 bg-indigo-950/30">
+              <tr className="border-b border-line bg-surface-2 text-text font-semibold font-mono">
+                <th className="p-5 sm:p-6 w-1/3 text-xs uppercase tracking-wider text-muted">Feature</th>
+                <th className="p-5 sm:p-6 text-center text-text w-1/6">Starter</th>
+                <th className="p-5 sm:p-6 text-center text-signal w-1/6 bg-signal/[0.04]">
                   Pro
-                  <span className="block text-[10px] font-mono text-indigo-300 font-normal uppercase">Popular</span>
+                  <span className="block text-[10px] text-signal/80 font-normal uppercase">Popular</span>
                 </th>
-                <th className="p-5 sm:p-6 text-center text-emerald-400 w-1/6">Business</th>
-                <th className="p-5 sm:p-6 text-center text-purple-400 w-1/6">Enterprise</th>
+                <th className="p-5 sm:p-6 text-center text-text w-1/6">Business</th>
+                <th className="p-5 sm:p-6 text-center text-text w-1/6">Enterprise</th>
               </tr>
             </thead>
 
             {/* Table Body Rows */}
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-line">
               {features.map((item, idx) => (
                 <tr
                   key={item.name}
-                  className={`hover:bg-white/[0.02] transition-colors ${
-                    idx % 2 === 0 ? 'bg-slate-900/30' : 'bg-transparent'
+                  className={`hover:bg-surface-2/60 transition-colors ${
+                    idx % 2 === 0 ? 'bg-surface-2/20' : 'bg-transparent'
                   }`}
                 >
-                  <td className="p-4 sm:p-5 font-semibold text-slate-200">{item.name}</td>
-                  <td className="p-4 sm:p-5 text-center text-slate-300">{renderValue(item.starter)}</td>
-                  <td className="p-4 sm:p-5 text-center bg-indigo-950/20 font-medium text-slate-200">
+                  <td className="p-4 sm:p-5 font-medium text-text">{item.name}</td>
+                  <td className="p-4 sm:p-5 text-center text-muted">{renderValue(item.starter)}</td>
+                  <td className="p-4 sm:p-5 text-center bg-signal/[0.02] font-medium text-text">
                     {renderValue(item.pro)}
                   </td>
-                  <td className="p-4 sm:p-5 text-center text-slate-300">{renderValue(item.business)}</td>
-                  <td className="p-4 sm:p-5 text-center text-slate-300">{renderValue(item.enterprise)}</td>
+                  <td className="p-4 sm:p-5 text-center text-muted">{renderValue(item.business)}</td>
+                  <td className="p-4 sm:p-5 text-center text-muted">{renderValue(item.enterprise)}</td>
                 </tr>
               ))}
             </tbody>

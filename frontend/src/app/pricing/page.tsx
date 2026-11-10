@@ -14,15 +14,10 @@ export default function PricingPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
 
   return (
-    <div className="relative min-h-screen bg-[#0B0F19] text-[#94A3B8] overflow-x-hidden selection:bg-indigo-600 selection:text-white font-sans">
+    <div className="relative min-h-screen bg-ink text-text selection:bg-signal selection:text-signal-ink overflow-x-hidden font-sans">
       
-      {/* Background Aurora Orbs & Grid Mesh Overlay */}
-      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-        <div className="absolute -top-[10%] left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-gradient-to-tr from-blue-600/30 via-indigo-600/30 to-purple-600/30 rounded-full blur-[140px] opacity-70 animate-pulse-glow" />
-        <div className="absolute top-[35%] right-[5%] w-[450px] h-[450px] bg-cyan-500/15 rounded-full blur-[120px]" />
-        <div className="absolute top-[65%] left-[5%] w-[500px] h-[500px] bg-purple-600/15 rounded-full blur-[130px]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-80" />
-      </div>
+      {/* 1px Faint Grid Overlay across the pricing page */}
+      <div className="fixed inset-0 pointer-events-none -z-10 bg-grid-faint opacity-60" />
 
       {/* Floating Header Navigation */}
       <Navbar />

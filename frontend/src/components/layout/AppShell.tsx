@@ -28,7 +28,7 @@ export function AppShell({
   return (
     <ToastProvider>
       <RealtimeRoleSyncListener />
-      <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col font-sans selection:bg-indigo-600 selection:text-white overflow-x-hidden">
+      <div className="min-h-screen bg-ink text-text flex flex-col font-sans selection:bg-signal selection:text-signal-ink overflow-x-hidden">
         
         {/* Mobile Slide-out Drawer */}
         <Sidebar
