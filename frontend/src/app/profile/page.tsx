@@ -415,7 +415,11 @@ export default function ProfilePage() {
                       transform: 'translateZ(0)',
                     }}
                     onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = '/default-avatar.png';
+                      const fallback = getAccountAvatar(user.email, user.name);
+                      const target = e.currentTarget as HTMLImageElement;
+                      if (target.src !== fallback) {
+                        target.src = fallback;
+                      }
                     }}
                   />
 

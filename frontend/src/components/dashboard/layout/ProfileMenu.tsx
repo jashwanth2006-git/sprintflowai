@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { User, Settings, CreditCard, LogOut, Sparkles, LayoutDashboard, Users } from 'lucide-react';
 import { getAccountAvatar } from '@/lib/avatarHelper';
+import { supabase } from '@/lib/supabase';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,15 +22,23 @@ export default function ProfileMenu() {
   const [userAvatar, setUserAvatar] = useState<string | null>(null);
 
   useEffect(() => {
-    const syncUser = () => {
+    const syncUser = async () => {
+      let currentId = '';
+      let currentEmail = '';
+
       const savedUser = localStorage.getItem('sprintflow_user');
       if (savedUser) {
         try {
           const parsed = JSON.parse(savedUser);
+          if (parsed.id) currentId = parsed.id;
+          if (parsed.email) {
+            currentEmail = parsed.email;
+            setUserEmail(parsed.email);
+          }
           if (parsed.name) setUserName(parsed.name);
-          if (parsed.email) setUserEmail(parsed.email);
           if (parsed.role) setUserRole(parsed.role);
-          // Resolve avatar specific to this account (Strictly Supabase bucket upload or unique initials)
+
+          // Resolve cached avatar specific to this account
           if (
             parsed.avatar &&
             !parsed.avatar.includes('images.unsplash.com') &&
@@ -42,6 +51,54 @@ export default function ProfileMenu() {
         } catch {
           // Fallback defaults
         }
+      }
+
+      // Live synchronize with Supabase profiles table to fetch uploaded bucket avatar
+      try {
+        if (currentId || currentEmail) {
+          const query = currentId
+            ? supabase.from('profiles').select('full_name, avatar_url, role').eq('id', currentId).maybeSingle()
+            : supabase.from('profiles').select('full_name, avatar_url, role').eq('email', currentEmail).maybeSingle();
+
+          const { data: prof } = await query;
+          if (prof) {
+            if (prof.full_name && prof.full_name.toLowerCase() !== 'admin') {
+              setUserName(prof.full_name);
+            }
+            if (prof.role) setUserRole(prof.role);
+
+            if (
+              prof.avatar_url &&
+              !prof.avatar_url.includes('images.unsplash.com') &&
+              !prof.avatar_url.includes('/team/')
+            ) {
+              setUserAvatar(prof.avatar_url);
+              // Update localStorage cache
+              if (savedUser) {
+                try {
+                  const u = JSON.parse(savedUser);
+                  u.avatar = prof.avatar_url;
+                  localStorage.setItem('sprintflow_user', JSON.stringify(u));
+                } catch {}
+              }
+            } else if (
+              prof.avatar_url &&
+              (prof.avatar_url.includes('/team/') || prof.avatar_url.includes('images.unsplash.com'))
+            ) {
+              // Cleanse database of legacy /team/ URL
+              try {
+                if (currentId) {
+                  await supabase.from('profiles').update({ avatar_url: null }).eq('id', currentId);
+                } else if (currentEmail) {
+                  await supabase.from('profiles').update({ avatar_url: null }).eq('email', currentEmail);
+                }
+              } catch {}
+              setUserAvatar(getAccountAvatar(currentEmail, prof.full_name));
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('ProfileMenu live sync notice:', err);
       }
     };
 
@@ -98,7 +155,11 @@ export default function ProfileMenu() {
               filter: 'contrast(1.04) brightness(1.02) saturate(1.04)',
             }}
             onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = '/default-avatar.png';
+              const fallback = getAccountAvatar(userEmail, userName);
+              const target = e.currentTarget as HTMLImageElement;
+              if (target.src !== fallback) {
+                target.src = fallback;
+              }
             }}
           />
           <span className="absolute bottom-0 right-0 w-2 h-2 bg-ok border border-ink rounded-full" />
@@ -118,7 +179,11 @@ export default function ProfileMenu() {
                   filter: 'contrast(1.04) brightness(1.02) saturate(1.04)',
                 }}
                 onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/default-avatar.png';
+                  const fallback = getAccountAvatar(userEmail, userName);
+                  const target = e.currentTarget as HTMLImageElement;
+                  if (target.src !== fallback) {
+                    target.src = fallback;
+                  }
                 }}
               />
             </div>

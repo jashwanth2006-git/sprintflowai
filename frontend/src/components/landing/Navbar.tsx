@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
-import { ArrowRight, LayoutDashboard, Menu, X, Command } from 'lucide-react';
+import { ArrowRight, LayoutDashboard, Menu, X } from 'lucide-react';
 import ProfileMenu from '@/components/dashboard/layout/ProfileMenu';
 
 export default function Navbar() {
@@ -95,22 +95,10 @@ export default function Navbar() {
             ))}
           </nav>
 
-          {/* Right: Auth & Command actions */}
+          {/* Right: Auth & Profile actions */}
           <div className="hidden sm:flex items-center gap-3">
-            {/* Command palette hint */}
-            <div className="hidden lg:flex items-center gap-1 px-2 py-1 rounded-md border border-line bg-surface-2/60 text-[11px] font-mono text-muted">
-              <Command className="w-3 h-3" />
-              <span>K</span>
-            </div>
-
             {isLoggedIn ? (
-              <div className="flex items-center gap-3">
-                <span className="hidden lg:inline-block font-mono text-[11px] px-2.5 py-1 rounded-md bg-surface-2 border border-line text-muted uppercase font-medium">
-                  {userRole}
-                </span>
-
-                <ProfileMenu />
-              </div>
+              <ProfileMenu />
             ) : (
               <div className="flex items-center gap-2">
                 <Link
