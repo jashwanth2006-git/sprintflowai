@@ -1,5 +1,6 @@
 import { Workspace, WorkspaceMember, ActivityLog } from '@/types';
 import { apiFetch } from './apiClient';
+import { getAccountAvatar } from '@/lib/avatarHelper';
 
 const STORAGE_KEY = 'sprintflow_workspaces';
 const ACTIVE_WS_KEY = 'sprintflow_active_workspace';
@@ -59,6 +60,61 @@ function addLocalActivity(activity: Omit<ActivityLog, 'id' | 'timestamp'>) {
     // ignore
   }
 }
+
+const DEFAULT_TEAM_MEMBERS: WorkspaceMember[] = [
+  {
+    id: 'usr-deepshika',
+    name: 'Kalathingal Deepshika',
+    email: 'deepshika@sprintflow.ai',
+    role: 'team-lead',
+    title: 'Lead AI & Full Stack Engineer',
+    avatar: getAccountAvatar('deepshika@sprintflow.ai', 'Kalathingal Deepshika'),
+    assignedPoints: 12,
+    capacityPct: 85,
+    availability: 'online',
+    joinedAt: '2026-08-15T00:00:00Z',
+    permissions: ['manage_projects', 'code_review', 'deploy_code'],
+  },
+  {
+    id: 'usr-jashwanth',
+    name: 'Beeravolu Jashwanth Reddy',
+    email: 'admin@gmail.com',
+    role: 'project-manager',
+    title: 'Project Lead & System Architect',
+    avatar: getAccountAvatar('admin@gmail.com', 'Beeravolu Jashwanth Reddy'),
+    assignedPoints: 14,
+    capacityPct: 90,
+    availability: 'online',
+    joinedAt: '2026-08-15T00:00:00Z',
+    permissions: ['manage_projects', 'create_tasks', 'sprint_estimation', 'deploy_code'],
+  },
+  {
+    id: 'usr-tejaswini',
+    name: 'Gundela Tejaswini',
+    email: 'tejaswini@sprintflow.ai',
+    role: 'developer',
+    title: 'Frontend & UI/UX Specialist',
+    avatar: getAccountAvatar('tejaswini@sprintflow.ai', 'Gundela Tejaswini'),
+    assignedPoints: 9,
+    capacityPct: 80,
+    availability: 'online',
+    joinedAt: '2026-08-20T00:00:00Z',
+    permissions: ['create_tasks', 'code_review'],
+  },
+  {
+    id: 'usr-kalyani',
+    name: 'Adepally Kalyani',
+    email: 'kalyani@sprintflow.ai',
+    role: 'qa',
+    title: 'QA Engineer & Test Automation',
+    avatar: getAccountAvatar('kalyani@sprintflow.ai', 'Adepally Kalyani'),
+    assignedPoints: 8,
+    capacityPct: 75,
+    availability: 'online',
+    joinedAt: '2026-08-20T00:00:00Z',
+    permissions: ['create_tasks', 'risk_assessment'],
+  },
+];
 
 export const workspaceService = {
   getActiveWorkspaceId(): string {
@@ -189,11 +245,20 @@ export const workspaceService = {
 
   async getMembers(workspaceId: string): Promise<WorkspaceMember[]> {
     const res = await apiFetch<WorkspaceMember[]>(`/workspaces/${workspaceId}/members`);
-    if (res.success && Array.isArray(res.data)) {
-      return res.data;
+    if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+      return res.data.map((m) => {
+        const cleanAvatar = getAccountAvatar(m.email, m.name, m.avatar);
+        return { ...m, avatar: cleanAvatar };
+      });
     }
     const ws = await this.getWorkspaceById(workspaceId);
-    return ws?.members || [];
+    if (ws?.members && ws.members.length > 0) {
+      return ws.members.map((m) => {
+        const cleanAvatar = getAccountAvatar(m.email, m.name, m.avatar);
+        return { ...m, avatar: cleanAvatar };
+      });
+    }
+    return DEFAULT_TEAM_MEMBERS;
   },
 
   async addMember(

@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
-import { User, Settings, CreditCard, LogOut, Sparkles, LayoutDashboard } from 'lucide-react';
+import { User, Settings, CreditCard, LogOut, Sparkles, LayoutDashboard, Users } from 'lucide-react';
+import { getAccountAvatar } from '@/lib/avatarHelper';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,76 +15,162 @@ import {
 
 export default function ProfileMenu() {
   const router = useRouter();
-  const [userName, setUserName] = useState('Jashwanth Reddy');
-  const [userEmail, setUserEmail] = useState('jashwanth@sprintflow.ai');
-  const [userAvatar, setUserAvatar] = useState('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80');
+  const [userName, setUserName] = useState('User');
+  const [userEmail, setUserEmail] = useState('user@sprintflow.ai');
+  const [userRole, setUserRole] = useState('developer');
+  const [userAvatar, setUserAvatar] = useState<string | null>(null);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('sprintflow_user');
-    if (savedUser) {
-      try {
-        const parsed = JSON.parse(savedUser);
-        if (parsed.name) setUserName(parsed.name);
-        if (parsed.email) setUserEmail(parsed.email);
-        if (parsed.avatar) setUserAvatar(parsed.avatar);
-      } catch (e) {
-        // Fallback defaults
+    const syncUser = () => {
+      const savedUser = localStorage.getItem('sprintflow_user');
+      if (savedUser) {
+        try {
+          const parsed = JSON.parse(savedUser);
+          if (parsed.name) setUserName(parsed.name);
+          if (parsed.email) setUserEmail(parsed.email);
+          if (parsed.role) setUserRole(parsed.role);
+          // Resolve avatar specific to this account (Strictly Supabase bucket upload or unique initials)
+          if (
+            parsed.avatar &&
+            !parsed.avatar.includes('images.unsplash.com') &&
+            !parsed.avatar.includes('/team/')
+          ) {
+            setUserAvatar(parsed.avatar);
+          } else {
+            setUserAvatar(getAccountAvatar(parsed.email, parsed.name));
+          }
+        } catch {
+          // Fallback defaults
+        }
       }
-    }
-  }, []);
+    };
+
+    syncUser();
+
+    const handleAvatarUpdate = (e: CustomEvent) => {
+      if (
+        e.detail &&
+        !e.detail.includes('images.unsplash.com') &&
+        !e.detail.includes('/team/')
+      ) {
+        setUserAvatar(e.detail);
+      } else {
+        setUserAvatar(getAccountAvatar(userEmail, userName));
+      }
+    };
+
+    window.addEventListener('sprintflow-avatar-changed' as any, handleAvatarUpdate);
+    window.addEventListener('storage', syncUser);
+
+    return () => {
+      window.removeEventListener('sprintflow-avatar-changed' as any, handleAvatarUpdate);
+      window.removeEventListener('storage', syncUser);
+    };
+  }, [userEmail, userName]);
 
   const handleLogout = () => {
     localStorage.removeItem('sprintflow_user');
     window.location.href = '/login';
   };
 
+  const effectiveAvatar = userAvatar || getAccountAvatar(userEmail, userName);
+
+  const initials = userName
+    ? userName
+        .split(' ')
+        .map((n) => n[0])
+        .filter(Boolean)
+        .join('')
+        .slice(0, 2)
+        .toUpperCase() || 'SF'
+    : 'SF';
+
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center rounded-full p-0.5 border border-white/10 hover:border-indigo-500/50 transition-all focus:outline-none glass-panel group">
-        <div className="relative w-9 h-9 rounded-full overflow-hidden ring-2 ring-indigo-500/40 group-hover:ring-indigo-500/80 transition-all">
-          <Image
-            src={userAvatar}
-            alt="User Profile Avatar"
-            width={36}
-            height={36}
+      <DropdownMenuTrigger className="flex items-center rounded-full p-0.5 border border-line hover:border-signal/50 transition-all focus:outline-none group cursor-pointer bg-surface">
+        <div className="relative w-8 h-8 rounded-full overflow-hidden flex items-center justify-center ring-2 ring-signal/30 group-hover:ring-signal/80 transition-all bg-surface-2">
+          <img
+            src={effectiveAvatar}
+            alt={userName}
             className="object-cover w-full h-full"
+            style={{
+              imageRendering: '-webkit-optimize-contrast',
+              filter: 'contrast(1.04) brightness(1.02) saturate(1.04)',
+            }}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = '/default-avatar.png';
+            }}
           />
-          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-900 rounded-full" />
+          <span className="absolute bottom-0 right-0 w-2 h-2 bg-ok border border-ink rounded-full" />
         </div>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-60 glass-panel border-white/10 bg-[#0B0F19]/95 backdrop-blur-2xl text-slate-200 p-2 shadow-2xl z-50">
-        <DropdownMenuLabel className="p-2.5">
-          <div className="text-sm font-bold text-white font-heading">{userName}</div>
-          <div className="text-xs text-slate-400 font-normal font-mono truncate">{userEmail}</div>
-          <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono">
-            <Sparkles className="w-3 h-3 text-cyan-400" />
-            <span>Pro Active</span>
+      <DropdownMenuContent align="end" className="w-64 border border-line bg-surface/95 backdrop-blur-2xl text-text p-2 shadow-2xl z-50 rounded-2xl">
+        <DropdownMenuLabel className="p-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-signal/20 border border-signal/40 flex items-center justify-center font-mono font-bold text-xs text-signal shrink-0 overflow-hidden">
+              <img
+                src={effectiveAvatar}
+                alt={userName}
+                className="w-full h-full object-cover"
+                style={{
+                  imageRendering: '-webkit-optimize-contrast',
+                  filter: 'contrast(1.04) brightness(1.02) saturate(1.04)',
+                }}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = '/default-avatar.png';
+                }}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-semibold text-text truncate font-sans">{userName}</div>
+              <div className="text-[11px] text-muted font-normal font-mono truncate">{userEmail}</div>
+            </div>
+          </div>
+          <div className="mt-2.5 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-signal/15 text-signal border border-signal/30 text-[10px] font-mono uppercase font-medium">
+              <Sparkles className="w-3 h-3 text-signal" />
+              <span>{userRole}</span>
+            </span>
+            <span className="text-[10px] text-ok font-mono font-medium flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-ok animate-pulse" />
+              Live Online
+            </span>
           </div>
         </DropdownMenuLabel>
 
-        <DropdownMenuSeparator className="bg-white/10" />
+        <DropdownMenuSeparator className="bg-line" />
 
-        <DropdownMenuItem onClick={() => router.push('/dashboard')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2.5 rounded-lg hover:bg-white/[0.08]">
-          <LayoutDashboard className="w-4 h-4 text-indigo-400" />
-          <span>Dashboard System</span>
+        <DropdownMenuItem onClick={() => router.push('/profile')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+          <User className="w-4 h-4 text-signal" />
+          <span className="font-medium">My Profile & Account</span>
         </DropdownMenuItem>
 
-        <DropdownMenuItem onClick={() => router.push('/pricing')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2.5 rounded-lg hover:bg-white/[0.08]">
-          <CreditCard className="w-4 h-4 text-cyan-400" />
-          <span>Billing & Plans</span>
+        <DropdownMenuItem onClick={() => router.push('/dashboard')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+          <LayoutDashboard className="w-4 h-4 text-cyan-400" />
+          <span>Mission Control Dashboard</span>
         </DropdownMenuItem>
 
-        <DropdownMenuItem onClick={() => router.push('/dashboard/admin')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2.5 rounded-lg hover:bg-white/[0.08]">
-          <Settings className="w-4 h-4 text-slate-400" />
+        <DropdownMenuItem onClick={() => router.push('/team')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+          <Users className="w-4 h-4 text-indigo-400" />
+          <span>Team Directory</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem onClick={() => router.push('/pricing')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+          <CreditCard className="w-4 h-4 text-amber-400" />
+          <span>Pricing & Plans</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem onClick={() => router.push('/dashboard/admin')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+          <Settings className="w-4 h-4 text-muted" />
           <span>Workspace Settings</span>
         </DropdownMenuItem>
 
-        <DropdownMenuSeparator className="bg-white/10" />
+        <DropdownMenuSeparator className="bg-line" />
 
-        <DropdownMenuItem onClick={handleLogout} className="flex items-center gap-2.5 cursor-pointer text-xs py-2.5 rounded-lg text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 focus:text-rose-300">
+        <DropdownMenuItem onClick={handleLogout} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl text-danger hover:text-danger hover:bg-danger/10 focus:text-danger transition-colors">
           <LogOut className="w-4 h-4" />
-          <span>Log Out</span>
+          <span>Sign Out</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

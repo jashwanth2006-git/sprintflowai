@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -30,6 +30,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/lib/supabase';
 import { userRoleService } from '@/services/userRoleService';
+import { getAccountAvatar } from '@/lib/avatarHelper';
 import { cn } from '@/lib/utils';
 
 export default function LoginPage() {
@@ -38,7 +39,38 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [blockedInfo, setBlockedInfo] = useState<{
+    isBlocked: boolean;
+    email: string;
+    blockType: 'temporary' | 'permanent';
+    blockedByName: string;
+    blockedByRole: string;
+    blockReason: string;
+    blockedAt?: string;
+  } | null>(null);
   const router = useRouter();
+
+  // On mount: Check if redirected due to real-time administrative block or deletion
+  useEffect(() => {
+    try {
+      const storedNotice = localStorage.getItem('sprintflow_blocked_notice');
+      if (storedNotice) {
+        const parsed = JSON.parse(storedNotice);
+        if (parsed?.isBlocked) {
+          setBlockedInfo(parsed);
+          if (parsed.email) setEmail(parsed.email);
+        }
+        localStorage.removeItem('sprintflow_blocked_notice');
+      }
+
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('deleted') === 'true') {
+          setErrorMessage('Your account has been permanently removed from the database by an Administrator.');
+        }
+      }
+    } catch {}
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,6 +83,7 @@ export default function LoginPage() {
 
     setLoading(true);
     setErrorMessage(null);
+    setBlockedInfo(null);
 
     try {
       // 1. Authenticate strictly with Supabase Email Auth
@@ -71,6 +104,59 @@ export default function LoginPage() {
       // 2. User verified in Supabase Auth. Query user_roles strictly for role authorization
       const roleRecord = await userRoleService.getMyRole(cleanEmail);
 
+      // Check if user is blocked in user_roles table
+      const isRoleBlocked = Boolean(
+        roleRecord?.is_blocked ||
+        roleRecord?.isBlocked ||
+        roleRecord?.status === 'suspended' ||
+        roleRecord?.status === 'revoked'
+      );
+
+      // Also verify profiles table for blocking flags
+      let isProfileBlocked = false;
+      let profBlockData: any = null;
+      if (authData?.user?.id) {
+        try {
+          const { data: prof } = await supabase
+            .from('profiles')
+            .select('is_blocked, block_type, blocked_by_name, blocked_by_role, block_reason, blocked_at')
+            .eq('id', authData.user.id)
+            .maybeSingle();
+
+          if (prof?.is_blocked) {
+            isProfileBlocked = true;
+            profBlockData = prof;
+          }
+        } catch {
+          // Ignore
+        }
+      }
+
+      // ENFORCE BLOCKING: If blocked, sign out immediately and display who blocked them + role!
+      if (isRoleBlocked || isProfileBlocked) {
+        await supabase.auth.signOut();
+        localStorage.removeItem('sprintflow_user');
+
+        const blockType = (roleRecord?.block_type || roleRecord?.blockType || profBlockData?.block_type || (roleRecord?.status === 'revoked' ? 'permanent' : 'temporary')) as 'temporary' | 'permanent';
+        const blockedByName = roleRecord?.blocked_by_name || roleRecord?.blockedByName || profBlockData?.blocked_by_name || 'System Administrator';
+        const blockedByRole = roleRecord?.blocked_by_role || roleRecord?.blockedByRole || profBlockData?.blocked_by_role || 'admin';
+        const blockReason = roleRecord?.block_reason || roleRecord?.blockReason || profBlockData?.block_reason || (blockType === 'permanent' ? 'Permanently banned by Administrator' : 'Temporarily suspended by Administrator');
+        const blockedAt = roleRecord?.blocked_at || roleRecord?.blockedAt || profBlockData?.blocked_at || new Date().toISOString();
+
+        setBlockedInfo({
+          isBlocked: true,
+          email: cleanEmail,
+          blockType,
+          blockedByName,
+          blockedByRole,
+          blockReason,
+          blockedAt,
+        });
+
+        setLoading(false);
+        return;
+      }
+
       // Self-heal: If user_roles was missing user_id, link it now from the authenticated user
       if (authData?.user?.id && (!roleRecord?.userId || !roleRecord?.user_id)) {
         try {
@@ -89,16 +175,96 @@ export default function LoginPage() {
         : (authData?.user?.user_metadata?.role || 'unassigned');
 
       const userName = authData?.user?.user_metadata?.name || authData?.user?.user_metadata?.full_name || cleanEmail.split('@')[0];
+      let finalDisplayName = userName;
+      const lowerCleanEmail = cleanEmail.toLowerCase();
+      if ((lowerCleanEmail === 'admin@gmail.com' || lowerCleanEmail === 'admin@sprintflow.ai') && (!finalDisplayName || finalDisplayName.toLowerCase() === 'admin')) {
+        finalDisplayName = 'Beeravolu Jashwanth Reddy';
+      } else if (lowerCleanEmail.includes('deepshika') || lowerCleanEmail === 'pm@sprintflow.ai' || lowerCleanEmail === 'lead@sprintflow.ai') {
+        finalDisplayName = 'Kalathingal Deepshika';
+      } else if (lowerCleanEmail.includes('tejaswini') || lowerCleanEmail === 'dev@sprintflow.ai' || lowerCleanEmail === 'po@sprintflow.ai') {
+        finalDisplayName = 'Gundela Tejaswini';
+      } else if (lowerCleanEmail.includes('kalyani') || lowerCleanEmail === 'qa@sprintflow.ai') {
+        finalDisplayName = 'Adepally Kalyani';
+      }
+
+      // Auto-Sync Profile: Automatically ensure an account-specific profile record exists in public.profiles!
+      let userAvatar: string | undefined = authData?.user?.user_metadata?.avatar_url || authData?.user?.user_metadata?.avatar;
+      if (userAvatar && (userAvatar.includes('/team/') || userAvatar.includes('images.unsplash.com'))) {
+        userAvatar = undefined;
+      }
+
+      if (authData?.user?.id) {
+        try {
+          const { data: prof } = await supabase
+            .from('profiles')
+            .select('id, full_name, avatar_url, role')
+            .eq('id', authData.user.id)
+            .maybeSingle();
+
+          if (prof) {
+            if (
+              prof.avatar_url &&
+              !prof.avatar_url.includes('images.unsplash.com') &&
+              !prof.avatar_url.includes('/team/')
+            ) {
+              userAvatar = prof.avatar_url;
+            } else if (
+              prof.avatar_url &&
+              (prof.avatar_url.includes('/team/') || prof.avatar_url.includes('images.unsplash.com'))
+            ) {
+              userAvatar = undefined;
+              // Cleanse database row of legacy /team/ or unsplash URLs
+              await supabase
+                .from('profiles')
+                .update({ avatar_url: null, updated_at: new Date().toISOString() })
+                .eq('id', authData.user.id);
+            }
+
+            if (prof.full_name && prof.full_name.toLowerCase() !== 'admin') {
+              finalDisplayName = prof.full_name;
+            }
+            // Update status to online
+            await supabase
+              .from('profiles')
+              .update({ status: 'online', updated_at: new Date().toISOString() })
+              .eq('id', authData.user.id);
+          } else {
+            // Determine account-specific avatar using getAccountAvatar
+            userAvatar = getAccountAvatar(cleanEmail, finalDisplayName);
+
+            // INSERT profile row immediately upon login!
+            await supabase.from('profiles').upsert({
+              id: authData.user.id,
+              email: cleanEmail,
+              full_name: finalDisplayName,
+              role: assignedRole || 'developer',
+              title: assignedRole === 'project-manager' ? 'Project Lead & System Architect' : 'Software Engineer',
+              status: 'online',
+              avatar_url: userAvatar,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'id' });
+            console.log('[login] Auto-created new profile row in public.profiles for:', cleanEmail);
+          }
+        } catch (profErr) {
+          console.warn('[login] Auto-sync profile notice:', profErr);
+        }
+      }
+
+      // Ensure every account has their OWN specific avatar (never defaulting to someone else's)
+      if (!userAvatar || userAvatar.includes('images.unsplash.com') || userAvatar.includes('/team/')) {
+        userAvatar = getAccountAvatar(cleanEmail, finalDisplayName);
+      }
 
       // Save user session in localStorage with authenticated user ID
       localStorage.setItem(
         'sprintflow_user',
         JSON.stringify({
           id: authData?.user?.id || '',
-          name: userName,
+          name: finalDisplayName,
           email: cleanEmail,
           role: assignedRole,
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+          avatar: userAvatar || undefined,
         })
       );
 
@@ -296,6 +462,42 @@ export default function LoginPage() {
             </p>
           </div>
 
+          {/* Blocked Account Active Notice Banner */}
+          {blockedInfo && (
+            <div className="mb-5 p-4 rounded-2xl bg-danger/10 border-2 border-danger/40 text-danger text-xs space-y-3 font-mono shadow-xl animate-in fade-in">
+              <div className="flex items-center gap-2 font-bold text-sm text-danger">
+                <ShieldAlert className="w-5 h-5 shrink-0" />
+                <span>
+                  ACCESS BLOCKED [{blockedInfo.blockType === 'permanent' ? 'PERMANENT BAN' : 'TEMPORARY SUSPENSION'}]
+                </span>
+              </div>
+              <div className="bg-surface/80 p-3 rounded-xl border border-danger/20 text-text space-y-1.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted">Blocked by:</span>
+                  <span className="font-bold text-signal flex items-center gap-1.5">
+                    {blockedInfo.blockedByName}
+                    <span className="px-2 py-0.5 rounded-full bg-signal/15 text-signal border border-signal/30 text-[10px]">
+                      {blockedInfo.blockedByRole}
+                    </span>
+                  </span>
+                </div>
+                <div className="pt-1 text-[11px] text-muted italic">
+                  "{blockedInfo.blockReason}"
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-[10px] text-muted pt-1">
+                <span>Enforced: {new Date(blockedInfo.blockedAt || Date.now()).toLocaleDateString()}</span>
+                <button
+                  type="button"
+                  onClick={() => setBlockedInfo(null)}
+                  className="text-text hover:text-signal underline font-medium cursor-pointer"
+                >
+                  Dismiss notice
+                </button>
+              </div>
+            </div>
+          )}
+
           {errorMessage && (
             <div className="mb-4 p-3 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs flex items-center gap-2 font-mono">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -375,6 +577,75 @@ export default function LoginPage() {
           <span>Protected by SprintFlow AI Zero-Trust RBAC & Continuous Risk Engine</span>
         </div>
       </div>
+
+      {/* Blocked Account Fullscreen Modal */}
+      {blockedInfo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="max-w-md w-full bg-surface border border-red-500/40 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 text-center relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-red-600 via-amber-500 to-red-600" />
+            
+            <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto shadow-lg">
+              <ShieldAlert className="w-8 h-8" />
+            </div>
+
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold mb-2 bg-red-500/15 text-red-400 border border-red-500/30">
+                {blockedInfo.blockType === 'permanent' ? 'PERMANENT BLOCK' : 'TEMPORARY BLOCK'}
+              </div>
+              <h3 className="text-xl font-bold text-text">Account Access Blocked</h3>
+              <p className="text-xs text-muted mt-1">
+                Your login privileges have been restricted by workspace administration.
+              </p>
+            </div>
+
+            {/* Specific Block Attribution Box */}
+            <div className="p-4 rounded-2xl bg-surface-2 border border-line text-left space-y-2.5 text-xs font-mono">
+              <div className="flex items-center justify-between pb-2 border-b border-line">
+                <span className="text-muted">Target Account:</span>
+                <span className="text-text font-bold">{blockedInfo.email}</span>
+              </div>
+              <div className="flex items-center justify-between pb-2 border-b border-line">
+                <span className="text-muted">Access Blocked By:</span>
+                <span className="text-text font-bold flex items-center gap-1.5">
+                  {blockedInfo.blockedByName}
+                  <span className="px-2 py-0.5 rounded-full bg-signal/15 text-signal border border-signal/30 text-[10px]">
+                    {blockedInfo.blockedByRole}
+                  </span>
+                </span>
+              </div>
+              <div className="flex items-start justify-between pb-2 border-b border-line">
+                <span className="text-muted">Block Type:</span>
+                <span className={`font-bold ${blockedInfo.blockType === 'permanent' ? 'text-red-400' : 'text-amber-400'}`}>
+                  {blockedInfo.blockType === 'permanent' ? 'Permanent Ban' : 'Temporary Suspension'}
+                </span>
+              </div>
+              <div className="pt-1">
+                <span className="text-muted block mb-1">Reason:</span>
+                <p className="text-text font-sans text-xs bg-surface p-2.5 rounded-xl border border-line italic">
+                  "{blockedInfo.blockReason}"
+                </p>
+              </div>
+              {blockedInfo.blockedAt && (
+                <div className="text-[10px] text-muted text-right pt-1">
+                  Enforced on: {new Date(blockedInfo.blockedAt).toLocaleString()}
+                </div>
+              )}
+            </div>
+
+            <div className="pt-2 flex flex-col gap-2">
+              <Button
+                onClick={() => setBlockedInfo(null)}
+                className="w-full rounded-xl bg-surface-2 border border-line hover:border-signal/50 text-text font-mono text-xs py-2.5 cursor-pointer"
+              >
+                Understood (Dismiss)
+              </Button>
+              <p className="text-[11px] text-muted font-mono">
+                Contact your workspace administrator to request account review or unblocking.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { GlobalSecurityGuard } from '@/components/auth/GlobalSecurityGuard';
 
 export const metadata: Metadata = {
   title: 'SprintFlow AI | Autonomous Agile Project Lifecycle Platform',
@@ -31,6 +32,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#0A0A0B] text-[#8A8A93] font-sans selection:bg-[#C6FF3D] selection:text-[#0A0A0B] overflow-x-hidden">
+        <GlobalSecurityGuard />
         {children}
       </body>
     </html>

@@ -103,10 +103,39 @@ export function useRealtimeRoleSync() {
             table: 'user_roles',
           },
           (payload: any) => {
+            // Immediate Kick-out on User Delete
+            if (payload.eventType === 'DELETE') {
+              const oldRow = payload.old;
+              if (oldRow?.email?.trim().toLowerCase() === email.toLowerCase()) {
+                localStorage.removeItem('sprintflow_user');
+                supabase.auth.signOut().catch(() => {});
+                window.location.href = '/login?deleted=true';
+                return;
+              }
+            }
+
             const newRecord = payload.new;
             if (!newRecord || !newRecord.email) return;
 
             if (newRecord.email.trim().toLowerCase() === email.toLowerCase()) {
+              // Immediate Kick-out on User Block
+              if (newRecord.is_blocked || newRecord.status === 'suspended' || newRecord.status === 'revoked') {
+                const notice = {
+                  isBlocked: true,
+                  email,
+                  blockType: newRecord.block_type || (newRecord.status === 'revoked' ? 'permanent' : 'temporary'),
+                  blockedByName: newRecord.blocked_by_name || 'System Administrator',
+                  blockedByRole: newRecord.blocked_by_role || 'admin',
+                  blockReason: newRecord.block_reason || 'Access suspended by administrator',
+                  blockedAt: newRecord.blocked_at || new Date().toISOString(),
+                };
+                localStorage.setItem('sprintflow_blocked_notice', JSON.stringify(notice));
+                localStorage.removeItem('sprintflow_user');
+                supabase.auth.signOut().catch(() => {});
+                window.location.href = '/login?blocked=true';
+                return;
+              }
+
               const newRole = newRecord.role && ROLES.some((r: any) => r.id === newRecord.role)
                 ? newRecord.role
                 : 'unassigned';

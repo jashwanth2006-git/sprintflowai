@@ -64,6 +64,19 @@ export async function apiFetch<T>(
     clearTimeout(timeoutId);
 
     const json = await res.json();
+
+    // If server reports account is blocked or revoked, terminate session immediately
+    if (res.status === 403 && typeof window !== 'undefined') {
+      const errStr = (json.error || json.message || '').toLowerCase();
+      if (errStr.includes('block') || errStr.includes('suspend') || errStr.includes('revok')) {
+        if (!window.location.pathname.startsWith('/login')) {
+          localStorage.removeItem('sprintflow_user');
+          supabase.auth.signOut().catch(() => {});
+          window.location.href = '/login?blocked=true';
+        }
+      }
+    }
+
     return json;
   } catch (err: any) {
     // Network or timeout error - client fallback

@@ -50,6 +50,19 @@ export function Avatar({
 }: AvatarProps) {
   const [imageError, setImageError] = React.useState(false);
 
+  // Only display avatar if uploaded to bucket (NEVER fallback to /team/ folder)
+  const resolvedSrc = React.useMemo(() => {
+    if (
+      src &&
+      !src.includes('unsplash.com') &&
+      !src.includes('/team/') &&
+      src.trim() !== ''
+    ) {
+      return src;
+    }
+    return undefined;
+  }, [src]);
+
   const getInitials = (text?: string) => {
     if (!text) return 'SF';
     const parts = text.trim().split(' ');
@@ -69,14 +82,20 @@ export function Avatar({
       )}
       {...props}
     >
-      {src && !imageError ? (
+      {resolvedSrc && !imageError ? (
         <div className="w-full h-full rounded-full overflow-hidden relative">
           <Image
-            src={src}
+            src={resolvedSrc}
             alt={alt}
             fill
-            sizes="64px"
-            className="object-cover"
+            sizes="128px"
+            unoptimized
+            className="object-cover object-top"
+            style={{
+              imageRendering: '-webkit-optimize-contrast',
+              filter: 'contrast(1.05) brightness(1.02) saturate(1.04)',
+              transform: 'translateZ(0)',
+            }}
             onError={() => setImageError(true)}
           />
         </div>

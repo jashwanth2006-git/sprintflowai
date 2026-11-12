@@ -831,15 +831,32 @@ export interface ClientDashboardData {
 export interface UserRoleRecord {
   id: string;
   userId?: string;
+  user_id?: string;
   email: string;
   role: RoleType | null;
   status: 'unassigned' | 'pending' | 'assigned' | 'revoked' | 'suspended';
+  is_blocked?: boolean;
+  isBlocked?: boolean;
+  block_type?: 'none' | 'temporary' | 'permanent';
+  blockType?: 'none' | 'temporary' | 'permanent';
+  blocked_by_name?: string;
+  blockedByName?: string;
+  blocked_by_role?: string;
+  blockedByRole?: string;
+  blocked_at?: string;
+  blockedAt?: string;
+  block_reason?: string;
+  blockReason?: string;
   assignedBy?: string;
   assignedByName?: string;
+  assigned_by_name?: string;
   assignedAt?: string;
+  assigned_at?: string;
   workspaceId?: string;
+  workspace_id?: string;
   department?: string;
   notes?: string;
+  name?: string;
   createdAt: string;
   updatedAt: string;
 }

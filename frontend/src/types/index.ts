@@ -944,6 +944,18 @@ export interface UserRoleRecord {
   email: string;
   role: RoleType | null;
   status: 'unassigned' | 'pending' | 'assigned' | 'revoked' | 'suspended';
+  is_blocked?: boolean;
+  isBlocked?: boolean;
+  block_type?: 'none' | 'temporary' | 'permanent';
+  blockType?: 'none' | 'temporary' | 'permanent';
+  blocked_by_name?: string;
+  blockedByName?: string;
+  blocked_by_role?: string;
+  blockedByRole?: string;
+  blocked_at?: string;
+  blockedAt?: string;
+  block_reason?: string;
+  blockReason?: string;
   assignedBy?: string;
   assignedByName?: string;
   assigned_by_name?: string;

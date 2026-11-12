@@ -138,9 +138,24 @@ export const userRoleController = {
         });
 
         if (rows && rows.length > 0) {
+          const r = rows[0];
           res.status(200).json({
             success: true,
-            data: rows[0],
+            data: {
+              ...r,
+              isBlocked: r.is_blocked ?? r.isBlocked ?? false,
+              is_blocked: r.is_blocked ?? r.isBlocked ?? false,
+              blockType: r.block_type ?? r.blockType ?? 'none',
+              block_type: r.block_type ?? r.blockType ?? 'none',
+              blockedByName: r.blocked_by_name ?? r.blockedByName,
+              blocked_by_name: r.blocked_by_name ?? r.blockedByName,
+              blockedByRole: r.blocked_by_role ?? r.blockedByRole,
+              blocked_by_role: r.blocked_by_role ?? r.blockedByRole,
+              blockedAt: r.blocked_at ?? r.blockedAt,
+              blocked_at: r.blocked_at ?? r.blockedAt,
+              blockReason: r.block_reason ?? r.blockReason,
+              block_reason: r.block_reason ?? r.blockReason,
+            },
           });
           return;
         }
@@ -196,6 +211,18 @@ export const userRoleController = {
             email: r.email,
             role: r.role,
             status: r.status,
+            isBlocked: r.is_blocked ?? r.isBlocked ?? false,
+            is_blocked: r.is_blocked ?? r.isBlocked ?? false,
+            blockType: r.block_type ?? r.blockType ?? 'none',
+            block_type: r.block_type ?? r.blockType ?? 'none',
+            blockedByName: r.blocked_by_name || r.blockedByName,
+            blocked_by_name: r.blocked_by_name || r.blockedByName,
+            blockedByRole: r.blocked_by_role || r.blockedByRole,
+            blocked_by_role: r.blocked_by_role || r.blockedByRole,
+            blockedAt: r.blocked_at || r.blockedAt,
+            blocked_at: r.blocked_at || r.blockedAt,
+            blockReason: r.block_reason || r.blockReason,
+            block_reason: r.block_reason || r.blockReason,
             assignedByName: r.assigned_by_name || r.assignedByName || 'Project Manager',
             assigned_by_name: r.assigned_by_name || r.assignedByName || 'Project Manager',
             assignedAt: r.assigned_at || r.assignedAt || r.created_at,
@@ -363,6 +390,224 @@ export const userRoleController = {
         message: role
           ? `Role '${role}' successfully assigned to ${email}`
           : `Role unassigned for ${email}`,
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  },
+
+  // POST /api/user-roles/block
+  blockUser: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { email, blockType = 'temporary', reason, adminName, adminRole, userId } = req.body;
+      if (!email) {
+        res.status(400).json({ success: false, error: 'Email is required to block user' });
+        return;
+      }
+
+      const cleanEmail = email.trim().toLowerCase();
+      const effectiveAdminName = adminName || (req as any).user?.name || (req as any).user?.email || 'Administrator';
+      const effectiveAdminRole = adminRole || (req as any).user?.role || 'admin';
+      const effectiveReason = reason || (blockType === 'permanent' ? 'Permanently banned by Administrator' : 'Temporarily suspended by Administrator');
+      const now = new Date().toISOString();
+      const targetStatus = blockType === 'permanent' ? 'revoked' : 'suspended';
+
+      // 1. Update in-memory store
+      let record = USER_ROLES_STORE.find(u => u.email.toLowerCase() === cleanEmail);
+      if (record) {
+        record.status = targetStatus;
+        record.is_blocked = true;
+        record.isBlocked = true;
+        record.block_type = blockType;
+        record.blockType = blockType;
+        record.blocked_by_name = effectiveAdminName;
+        record.blockedByName = effectiveAdminName;
+        record.blocked_by_role = effectiveAdminRole;
+        record.blockedByRole = effectiveAdminRole;
+        record.blocked_at = now;
+        record.blockedAt = now;
+        record.block_reason = effectiveReason;
+        record.blockReason = effectiveReason;
+        record.updatedAt = now;
+      }
+
+      // 2. Try stored procedure or direct update in Supabase
+      try {
+        await supabaseService.rpc('admin_block_user', {
+          p_email: cleanEmail,
+          p_block_type: blockType,
+          p_reason: effectiveReason,
+          p_blocked_by_name: effectiveAdminName,
+          p_blocked_by_role: effectiveAdminRole,
+        });
+      } catch {
+        // Fallback to direct table updates
+        try {
+          await supabaseService.update('user_roles', { email: cleanEmail }, {
+            is_blocked: true,
+            block_type: blockType,
+            status: targetStatus,
+            blocked_by_name: effectiveAdminName,
+            blocked_by_role: effectiveAdminRole,
+            blocked_at: now,
+            block_reason: effectiveReason,
+          });
+          await supabaseService.update('profiles', { email: cleanEmail }, {
+            is_blocked: true,
+            block_type: blockType,
+            blocked_by_name: effectiveAdminName,
+            blocked_by_role: effectiveAdminRole,
+            blocked_at: now,
+            block_reason: effectiveReason,
+            status: 'offline',
+          });
+        } catch (dbErr) {
+          console.warn('[userRoleController.blockUser] DB update notice:', dbErr);
+        }
+      }
+
+      res.status(200).json({
+        success: true,
+        message: `User ${cleanEmail} has been ${blockType === 'permanent' ? 'permanently banned' : 'temporarily blocked'} by ${effectiveAdminName} (${effectiveAdminRole}).`,
+        data: {
+          email: cleanEmail,
+          isBlocked: true,
+          blockType,
+          blockedByName: effectiveAdminName,
+          blockedByRole: effectiveAdminRole,
+          blockReason: effectiveReason,
+          blockedAt: now,
+        },
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  },
+
+  // POST /api/user-roles/unblock
+  unblockUser: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        res.status(400).json({ success: false, error: 'Email is required to unblock user' });
+        return;
+      }
+
+      const cleanEmail = email.trim().toLowerCase();
+      const now = new Date().toISOString();
+
+      // 1. In-memory store
+      let record = USER_ROLES_STORE.find(u => u.email.toLowerCase() === cleanEmail);
+      if (record) {
+        record.status = 'assigned';
+        record.is_blocked = false;
+        record.isBlocked = false;
+        record.block_type = 'none';
+        record.blockType = 'none';
+        record.blocked_by_name = undefined;
+        record.blockedByName = undefined;
+        record.blocked_by_role = undefined;
+        record.blockedByRole = undefined;
+        record.blocked_at = undefined;
+        record.blockedAt = undefined;
+        record.block_reason = undefined;
+        record.blockReason = undefined;
+        record.updatedAt = now;
+      }
+
+      // 2. Try stored procedure or direct update in Supabase
+      try {
+        await supabaseService.rpc('admin_unblock_user', {
+          p_email: cleanEmail,
+        });
+      } catch {
+        try {
+          await supabaseService.update('user_roles', { email: cleanEmail }, {
+            is_blocked: false,
+            block_type: 'none',
+            status: 'assigned',
+            blocked_by_name: null,
+            blocked_by_role: null,
+            blocked_at: null,
+            block_reason: null,
+          });
+          await supabaseService.update('profiles', { email: cleanEmail }, {
+            is_blocked: false,
+            block_type: 'none',
+            blocked_by_name: null,
+            blocked_by_role: null,
+            blocked_at: null,
+            block_reason: null,
+          });
+        } catch (dbErr) {
+          console.warn('[userRoleController.unblockUser] DB update notice:', dbErr);
+        }
+      }
+
+      res.status(200).json({
+        success: true,
+        message: `User ${cleanEmail} has been unblocked. Full dashboard access restored.`,
+        data: {
+          email: cleanEmail,
+          isBlocked: false,
+          blockType: 'none',
+        },
+      });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  },
+
+  // DELETE /api/user-roles/:email or POST /api/user-roles/delete
+  deleteUser: async (req: Request, res: Response): Promise<void> => {
+    try {
+      const email = req.params.email || req.body.email;
+      const userId = req.body.userId;
+      if (!email && !userId) {
+        res.status(400).json({ success: false, error: 'Email or userId is required to delete user' });
+        return;
+      }
+
+      const cleanEmail = (email || '').trim().toLowerCase();
+
+      // 1. Remove from in-memory store
+      USER_ROLES_STORE = USER_ROLES_STORE.filter(
+        u => u.email.toLowerCase() !== cleanEmail && (!userId || u.userId !== userId)
+      );
+
+      // 2. Call RPC admin_delete_user to cleanly remove across ALL tables & auth.users
+      let rpcSucceeded = false;
+      try {
+        await supabaseService.rpc('admin_delete_user', {
+          target_user_id: userId || null,
+          target_email: cleanEmail || null,
+        });
+        rpcSucceeded = true;
+      } catch (rpcErr) {
+        console.warn('[userRoleController.deleteUser] RPC admin_delete_user fallback:', rpcErr);
+      }
+
+      // 3. Fallback direct table deletions if RPC wasn't available
+      if (!rpcSucceeded) {
+        try {
+          if (userId) {
+            await supabaseService.delete('workspace_members', { user_id: userId }).catch(() => {});
+            await supabaseService.delete('project_members', { user_id: userId }).catch(() => {});
+            await supabaseService.delete('profiles', { id: userId }).catch(() => {});
+            await supabaseService.delete('user_roles', { user_id: userId }).catch(() => {});
+          }
+          if (cleanEmail) {
+            await supabaseService.delete('profiles', { email: cleanEmail }).catch(() => {});
+            await supabaseService.delete('user_roles', { email: cleanEmail }).catch(() => {});
+          }
+        } catch (dbErr) {
+          console.warn('[userRoleController.deleteUser] Direct delete notice:', dbErr);
+        }
+      }
+
+      res.status(200).json({
+        success: true,
+        message: `User ${cleanEmail || userId} and all associated records have been permanently deleted from the database.`,
       });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message });

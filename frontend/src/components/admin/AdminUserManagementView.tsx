@@ -20,6 +20,10 @@ import {
   Check,
   Eye,
   EyeOff,
+  Ban,
+  Unlock,
+  ShieldAlert,
+  AlertTriangle
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -31,12 +35,32 @@ import { userRoleService } from '@/services/userRoleService';
 import { supabase, createIsolatedAuthClient } from '@/lib/supabase';
 import { ROLES } from '@/components/dashboard/layout/RoleSwitcher';
 import { RoleType, UserRoleRecord } from '@/types';
+import { getAccountAvatar } from '@/lib/avatarHelper';
 
 export function AdminUserManagementView() {
   const { showToast } = useToast();
   const [users, setUsers] = React.useState<UserRoleRecord[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [showCreateModal, setShowCreateModal] = React.useState(false);
+
+  // Resolved Current Admin Profile
+  const currentAdmin = React.useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { name: 'Beeravolu Jashwanth Reddy', email: 'admin@gmail.com', role: 'admin' };
+    }
+    try {
+      const saved = localStorage.getItem('sprintflow_user');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          name: parsed.name || 'Beeravolu Jashwanth Reddy',
+          email: (parsed.email || 'admin@gmail.com').toLowerCase(),
+          role: parsed.role || 'admin',
+        };
+      }
+    } catch {}
+    return { name: 'Beeravolu Jashwanth Reddy', email: 'admin@gmail.com', role: 'admin' };
+  }, []);
 
   // Create User Form State
   const [newEmail, setNewEmail] = React.useState('');
@@ -54,6 +78,16 @@ export function AdminUserManagementView() {
     role: RoleType;
   } | null>(null);
   const [copied, setCopied] = React.useState(false);
+
+  // Block Modal State
+  const [blockingTarget, setBlockingTarget] = React.useState<UserRoleRecord | null>(null);
+  const [blockTypeChoice, setBlockTypeChoice] = React.useState<'temporary' | 'permanent'>('temporary');
+  const [blockReasonInput, setBlockReasonInput] = React.useState('');
+  const [blockSubmitting, setBlockSubmitting] = React.useState(false);
+
+  // Delete Modal State
+  const [deletingTarget, setDeletingTarget] = React.useState<UserRoleRecord | null>(null);
+  const [deleteSubmitting, setDeleteSubmitting] = React.useState(false);
 
   const loadUsers = React.useCallback(async () => {
     try {
@@ -115,7 +149,6 @@ export function AdminUserManagementView() {
 
         if (authError && !authError.message?.toLowerCase().includes('fetch failed')) {
           console.warn('Supabase Auth warning:', authError.message);
-          // If user already exists or signup error
           if (authError.message.toLowerCase().includes('already registered')) {
             showToast({
               title: 'Account Exists in Supabase',
@@ -139,6 +172,26 @@ export function AdminUserManagementView() {
         userId: createdUserId || undefined,
         name: newName || newEmail.split('@')[0],
       });
+
+      // 3. Auto-insert profile row in public.profiles table with account-specific avatar
+      if (createdUserId) {
+        try {
+          const autoAvatar = getAccountAvatar(newEmail, newName);
+          await supabase.from('profiles').upsert({
+            id: createdUserId,
+            email: newEmail.trim().toLowerCase(),
+            full_name: newName || newEmail.split('@')[0],
+            role: newRole,
+            title: newRole === 'project-manager' ? 'Project Lead & System Architect' : 'Software Engineer',
+            status: 'offline',
+            avatar_url: autoAvatar,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'id' });
+        } catch (pErr) {
+          console.warn('Profile auto-create notice:', pErr);
+        }
+      }
 
       // Save credentials for the modal preview
       setProvisionedCredentials({
@@ -194,11 +247,138 @@ export function AdminUserManagementView() {
     }
   };
 
+  // Block Execution: Enforces Temp or Permanent Block
+  const handleConfirmBlock = async () => {
+    if (!blockingTarget) return;
+    setBlockSubmitting(true);
+    try {
+      const reasonText = blockReasonInput.trim() || (blockTypeChoice === 'permanent' ? 'Permanently banned by Administrator' : 'Temporarily suspended by Administrator');
+
+      await userRoleService.blockUser({
+        email: blockingTarget.email,
+        blockType: blockTypeChoice,
+        reason: reasonText,
+        adminName: currentAdmin.name,
+        adminRole: currentAdmin.role,
+        userId: blockingTarget.userId || blockingTarget.user_id,
+      });
+
+      // Instant cross-tab broadcast to kick out user immediately (0ms)
+      try {
+        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+          const bc = new BroadcastChannel('sprintflow_security_channel');
+          bc.postMessage({
+            type: 'USER_BLOCKED',
+            email: blockingTarget.email,
+            blockType: blockTypeChoice,
+            blockedByName: currentAdmin.name,
+            blockedByRole: currentAdmin.role,
+            blockReason: reasonText,
+            blockedAt: new Date().toISOString(),
+          });
+          bc.close();
+        }
+        localStorage.setItem(
+          'sprintflow_force_signout',
+          JSON.stringify({
+            email: blockingTarget.email,
+            blockType: blockTypeChoice,
+            blockedByName: currentAdmin.name,
+            blockedByRole: currentAdmin.role,
+            blockReason: reasonText,
+            blockedAt: new Date().toISOString(),
+          })
+        );
+      } catch {}
+
+      showToast({
+        title: blockTypeChoice === 'permanent' ? 'User Permanently Banned' : 'User Temporarily Blocked',
+        description: `Login blocked for ${blockingTarget.email}. Access error will show blocked by ${currentAdmin.name} (${currentAdmin.role}).`,
+        variant: 'warning',
+      });
+
+      setBlockingTarget(null);
+      setBlockReasonInput('');
+      await loadUsers();
+    } catch (err: any) {
+      showToast({
+        title: 'Block Failed',
+        description: err.message,
+        variant: 'error',
+      });
+    } finally {
+      setBlockSubmitting(false);
+    }
+  };
+
+  // Unblock Execution: Restores active access
+  const handleUnblock = async (user: UserRoleRecord) => {
+    try {
+      await userRoleService.unblockUser(user.email);
+      showToast({
+        title: 'User Access Restored',
+        description: `Successfully unblocked login for ${user.email}. Full dashboard access restored.`,
+        variant: 'success',
+      });
+      await loadUsers();
+    } catch (err: any) {
+      showToast({
+        title: 'Unblock Failed',
+        description: err.message,
+        variant: 'error',
+      });
+    }
+  };
+
+  // Delete Execution: Permanently removes across Entire Database
+  const handleConfirmDelete = async () => {
+    if (!deletingTarget) return;
+    setDeleteSubmitting(true);
+    try {
+      await userRoleService.deleteUser(deletingTarget.email, deletingTarget.userId || deletingTarget.user_id);
+
+      // Instant cross-tab broadcast to kick out user immediately (0ms)
+      try {
+        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+          const bc = new BroadcastChannel('sprintflow_security_channel');
+          bc.postMessage({
+            type: 'USER_DELETED',
+            email: deletingTarget.email,
+          });
+          bc.close();
+        }
+        localStorage.setItem(
+          'sprintflow_force_signout',
+          JSON.stringify({
+            email: deletingTarget.email,
+            reason: 'deleted',
+          })
+        );
+      } catch {}
+
+      showToast({
+        title: 'User Permanently Purged',
+        description: `Completely removed ${deletingTarget.email} from auth.users, profiles, workspace_members, and user_roles across entire database.`,
+        variant: 'success',
+      });
+      setDeletingTarget(null);
+      await loadUsers();
+    } catch (err: any) {
+      showToast({
+        title: 'Delete Failed',
+        description: err.message,
+        variant: 'error',
+      });
+    } finally {
+      setDeleteSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Admin User Provisioning & Role Control"
-        description="Only administrators can create user credentials and assign roles in the user_roles table. Roles are strictly partitioned with zero option leakage."
+        title="Admin User Provisioning, Security & Access Control"
+        description="Administrators have complete authorization to provision credentials, assign strict role partitions, temporarily or permanently block logins, and permanently purge accounts across the entire database."
         badge={
           <Badge variant="cyan" size="sm" className="gap-1.5 py-1 px-3 font-mono">
             <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
@@ -242,7 +422,7 @@ export function AdminUserManagementView() {
         <GlassCard className="p-4 relative overflow-hidden">
           <div className="text-xs font-medium text-slate-400 mb-1">Assigned Active Roles</div>
           <div className="text-2xl font-bold text-emerald-400 tracking-tight">
-            {users.filter((u) => u.status === 'assigned' && !!u.role).length}
+            {users.filter((u) => !u.is_blocked && !u.isBlocked && u.status === 'assigned' && !!u.role).length}
           </div>
           <div className="text-[11px] text-emerald-400/80 mt-1 flex items-center gap-1 font-mono">
             <CheckCircle2 className="w-3 h-3" /> Dashboard unlocked
@@ -250,12 +430,12 @@ export function AdminUserManagementView() {
         </GlassCard>
 
         <GlassCard className="p-4 relative overflow-hidden">
-          <div className="text-xs font-medium text-slate-400 mb-1">Pending / Unassigned</div>
-          <div className="text-2xl font-bold text-amber-400 tracking-tight">
-            {users.filter((u) => u.status === 'unassigned' || !u.role).length}
+          <div className="text-xs font-medium text-slate-400 mb-1">Blocked / Suspended</div>
+          <div className="text-2xl font-bold text-red-400 tracking-tight">
+            {users.filter((u) => u.is_blocked || u.isBlocked || u.status === 'suspended' || u.status === 'revoked').length}
           </div>
-          <div className="text-[11px] text-amber-400/80 mt-1 flex items-center gap-1 font-mono">
-            <Lock className="w-3 h-3" /> Access restricted
+          <div className="text-[11px] text-red-400/80 mt-1 flex items-center gap-1 font-mono">
+            <Ban className="w-3 h-3" /> Logins barred
           </div>
         </GlassCard>
 
@@ -272,9 +452,9 @@ export function AdminUserManagementView() {
       <GlassCard className="p-6 border-slate-800">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-base font-bold text-white">Authorized Users Directory</h3>
+            <h3 className="text-base font-bold text-white">Authorized Users Directory & Access Controls</h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Each user only receives access to the specific dashboard and tools assigned below.
+              Control roles, temporary/permanent login blocks, and entire database user deletion.
             </p>
           </div>
         </div>
@@ -285,21 +465,48 @@ export function AdminUserManagementView() {
               <tr className="border-b border-slate-800 text-slate-400 uppercase font-mono text-[10px]">
                 <th className="pb-3">User Email</th>
                 <th className="pb-3">Assigned Role</th>
-                <th className="pb-3">Status</th>
+                <th className="pb-3">Access Status</th>
                 <th className="pb-3">Department</th>
-                <th className="pb-3">Assigned By</th>
-                <th className="pb-3 text-right">Quick Role Reassignment</th>
+                <th className="pb-3">Role Reassignment</th>
+                <th className="pb-3 text-right">Security Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
               {users.map((u) => {
                 const roleObj = ROLES.find((r) => r.id === u.role);
+                const isBlocked = Boolean(
+                  u.is_blocked ||
+                  u.isBlocked ||
+                  u.status === 'suspended' ||
+                  u.status === 'revoked'
+                );
+                const isPermanent = u.block_type === 'permanent' || u.blockType === 'permanent' || u.status === 'revoked';
+                const isSelf = u.email.toLowerCase() === currentAdmin.email.toLowerCase();
 
                 return (
-                  <tr key={u.id || u.email} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="py-3.5 font-medium text-white font-mono flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-slate-500" />
-                      {u.email}
+                  <tr key={u.id || u.email} className={`transition-colors ${isBlocked ? 'bg-red-950/15 hover:bg-red-950/25' : 'hover:bg-slate-800/30'}`}>
+                    <td className="py-3.5 font-medium text-white font-mono flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-full overflow-hidden bg-surface-2 border border-line shrink-0 ring-1 ring-white/10">
+                        <img
+                          src={getAccountAvatar(u.email, u.name)}
+                          alt={u.email}
+                          className="w-full h-full object-cover"
+                          style={{
+                            imageRendering: '-webkit-optimize-contrast',
+                          }}
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = '/default-avatar.png';
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <span>{u.email}</span>
+                        {isSelf && (
+                          <span className="ml-2 text-[10px] font-mono px-1.5 py-0.5 rounded bg-signal/15 text-signal border border-signal/30">
+                            You (Admin)
+                          </span>
+                        )}
+                      </div>
                     </td>
 
                     <td className="py-3.5">
@@ -315,22 +522,37 @@ export function AdminUserManagementView() {
                     </td>
 
                     <td className="py-3.5">
-                      <Badge variant={u.status === 'assigned' && u.role ? 'emerald' : 'amber'} size="sm">
-                        {u.status === 'assigned' && u.role ? 'ACTIVE & ASSIGNED' : 'RESTRICTED'}
-                      </Badge>
+                      {isBlocked ? (
+                        <div className="space-y-1">
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                            isPermanent
+                              ? 'bg-red-500/20 text-red-400 border-red-500/40'
+                              : 'bg-amber-500/20 text-amber-400 border-amber-500/40'
+                          }`}>
+                            <Ban className="w-3 h-3" />
+                            {isPermanent ? 'PERMANENTLY BLOCKED' : 'TEMPORARILY BLOCKED'}
+                          </span>
+                          {(u.blocked_by_name || u.blockedByName) && (
+                            <div className="text-[10px] text-slate-400 font-mono">
+                              By: {u.blocked_by_name || u.blockedByName} ({u.blocked_by_role || u.blockedByRole || 'admin'})
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <Badge variant={u.status === 'assigned' && u.role ? 'emerald' : 'amber'} size="sm">
+                          {u.status === 'assigned' && u.role ? 'ACTIVE & ASSIGNED' : 'RESTRICTED'}
+                        </Badge>
+                      )}
                     </td>
 
                     <td className="py-3.5 text-slate-300">{u.department || 'Engineering'}</td>
 
-                    <td className="py-3.5 text-slate-400 font-mono text-[11px]">
-                      {u.assignedByName || 'System'}
-                    </td>
-
-                    <td className="py-3.5 text-right">
+                    <td className="py-3.5">
                       <select
                         value={u.role || ''}
+                        disabled={isBlocked}
                         onChange={(e) => handleUpdateRole(u.email, e.target.value as RoleType)}
-                        className="bg-slate-900 border border-slate-700 text-white rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+                        className="bg-slate-900 border border-slate-700 text-white rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer disabled:opacity-50"
                       >
                         <option value="">-- No Role --</option>
                         {ROLES.map((r) => (
@@ -340,6 +562,56 @@ export function AdminUserManagementView() {
                         ))}
                       </select>
                     </td>
+
+                    <td className="py-3.5 text-right">
+                      {isSelf ? (
+                        <span className="text-[11px] font-mono text-slate-500 italic">
+                          Protected Account
+                        </span>
+                      ) : (
+                        <div className="flex items-center justify-end gap-2">
+                          {/* Block / Unblock Button */}
+                          {isBlocked ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleUnblock(u)}
+                              className="h-7 px-2.5 text-[11px] border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 font-mono gap-1"
+                              title="Unblock login and restore active access"
+                            >
+                              <Unlock className="w-3 h-3" />
+                              <span>Unblock</span>
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setBlockingTarget(u);
+                                setBlockTypeChoice('temporary');
+                                setBlockReasonInput('');
+                              }}
+                              className="h-7 px-2.5 text-[11px] border-amber-500/40 text-amber-400 hover:bg-amber-500/10 font-mono gap-1"
+                              title="Temporarily or permanently block user login"
+                            >
+                              <Ban className="w-3 h-3" />
+                              <span>Block</span>
+                            </Button>
+                          )}
+
+                          {/* Delete Entire Database User Button */}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setDeletingTarget(u)}
+                            className="h-7 px-2 text-[11px] border-red-500/30 text-red-400 hover:bg-red-500/20 font-mono"
+                            title="Delete user completely across auth, profiles, roles, and workspaces"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
@@ -347,6 +619,181 @@ export function AdminUserManagementView() {
           </table>
         </div>
       </GlassCard>
+
+      {/* BLOCK USER MODAL (TEMP / PERMANENT) */}
+      <Modal
+        isOpen={!!blockingTarget}
+        onClose={() => setBlockingTarget(null)}
+        title={`Block User Login: ${blockingTarget?.email}`}
+        description="Restrict this user from logging into SprintFlow AI. When the user attempts to sign in, they will receive a message showing who blocked them and their role."
+      >
+        {blockingTarget && (
+          <div className="space-y-4 pt-2 text-xs">
+            {/* Block Type Radio Cards */}
+            <div>
+              <label className="text-xs font-medium text-slate-300 block mb-2 font-mono">
+                SELECT BLOCK DURATION:
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                {/* Option 1: Temporary */}
+                <div
+                  onClick={() => setBlockTypeChoice('temporary')}
+                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
+                    blockTypeChoice === 'temporary'
+                      ? 'bg-amber-500/15 border-amber-500 text-white shadow-lg shadow-amber-500/10'
+                      : 'bg-slate-900/60 border-slate-700/80 text-slate-400 hover:border-slate-600'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-bold text-sm text-amber-400">Temporary Block</span>
+                    <input
+                      type="radio"
+                      checked={blockTypeChoice === 'temporary'}
+                      onChange={() => setBlockTypeChoice('temporary')}
+                      className="accent-amber-500"
+                    />
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-slate-300">
+                    Suspends login temporarily. You can restore access with a single click anytime.
+                  </p>
+                </div>
+
+                {/* Option 2: Permanent */}
+                <div
+                  onClick={() => setBlockTypeChoice('permanent')}
+                  className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
+                    blockTypeChoice === 'permanent'
+                      ? 'bg-red-500/15 border-red-500 text-white shadow-lg shadow-red-500/10'
+                      : 'bg-slate-900/60 border-slate-700/80 text-slate-400 hover:border-slate-600'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-bold text-sm text-red-400">Permanent Ban</span>
+                    <input
+                      type="radio"
+                      checked={blockTypeChoice === 'permanent'}
+                      onChange={() => setBlockTypeChoice('permanent')}
+                      className="accent-red-500"
+                    />
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-slate-300">
+                    Revokes access indefinitely. Account is prohibited from platform authentication.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Block Reason Field */}
+            <div>
+              <label className="text-xs font-medium text-slate-300 block mb-1.5">
+                Reason for Block (Visible to User at Login):
+              </label>
+              <textarea
+                rows={2}
+                value={blockReasonInput}
+                onChange={(e) => setBlockReasonInput(e.target.value)}
+                placeholder={blockTypeChoice === 'permanent' ? 'e.g. Violation of security policy, account terminated.' : 'e.g. Under security audit review, contact admin.'}
+                className="w-full bg-slate-900/80 border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500 font-mono"
+              />
+            </div>
+
+            {/* Attribution Box */}
+            <div className="p-3.5 rounded-xl bg-slate-900/90 border border-white/10 text-[11px] font-mono space-y-1.5 text-slate-400">
+              <div className="text-white font-bold flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+                Login Screen Error Preview:
+              </div>
+              <div>
+                Access blocked by: <span className="text-signal font-semibold">{currentAdmin.name}</span> (Role: <span className="text-signal font-semibold">{currentAdmin.role}</span>)
+              </div>
+              <div className="text-slate-500 text-[10px]">
+                Upon login attempt, Supabase session will be blocked immediately.
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setBlockingTarget(null)}
+                className="border-slate-700"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={handleConfirmBlock}
+                disabled={blockSubmitting}
+                className={`gap-2 text-xs font-mono font-bold ${
+                  blockTypeChoice === 'permanent'
+                    ? 'bg-red-600 hover:bg-red-500 text-white'
+                    : 'bg-amber-600 hover:bg-amber-500 text-white'
+                }`}
+              >
+                <Ban className="w-3.5 h-3.5" />
+                {blockSubmitting ? 'Enforcing Block...' : `Enforce ${blockTypeChoice === 'permanent' ? 'Permanent Ban' : 'Temporary Block'}`}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* DELETE USER MODAL (ENTIRE DATABASE CLEANUP) */}
+      <Modal
+        isOpen={!!deletingTarget}
+        onClose={() => setDeletingTarget(null)}
+        title={`Permanently Purge User: ${deletingTarget?.email}`}
+        description="CRITICAL ACTION: This permanently removes this user across auth.users, public.profiles, workspace_members, project_members, and user_roles."
+      >
+        {deletingTarget && (
+          <div className="space-y-4 pt-2 text-xs">
+            <div className="p-4 rounded-2xl bg-red-950/40 border border-red-500/40 text-red-300 space-y-2">
+              <div className="flex items-center gap-2 font-bold text-sm text-red-400">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
+                <span>Entire Database Removal Warning</span>
+              </div>
+              <p className="text-[11px] text-red-300/90 leading-relaxed">
+                Deleting this user will execute an atomic purge across all database systems:
+              </p>
+              <ul className="list-disc list-inside space-y-1 text-[11px] text-red-200/80 font-mono">
+                <li>Permanently deletes the Supabase Auth login record (<span className="text-white">auth.users</span>).</li>
+                <li>Erases all profile data, titles, and avatar references (<span className="text-white">public.profiles</span>).</li>
+                <li>Removes workspace and project memberships (<span className="text-white">workspace_members</span>).</li>
+                <li>Safely nullifies task assignments and author references without constraint failures.</li>
+                <li>Clears the user role directory entry (<span className="text-white">user_roles</span>).</li>
+              </ul>
+            </div>
+
+            <div className="p-3 bg-slate-900/80 rounded-xl border border-slate-700 font-mono text-xs">
+              <span className="text-slate-400">Target User Email: </span>
+              <span className="text-red-400 font-bold">{deletingTarget.email}</span>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setDeletingTarget(null)}
+                className="border-slate-700"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={deleteSubmitting}
+                className="bg-red-600 hover:bg-red-500 text-white font-mono text-xs gap-2 font-bold"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {deleteSubmitting ? 'Purging Database...' : 'Delete From Entire Database'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       {/* PROVISION USER MODAL */}
       <Modal
@@ -549,4 +996,3 @@ export function AdminUserManagementView() {
     </div>
   );
 }
-
