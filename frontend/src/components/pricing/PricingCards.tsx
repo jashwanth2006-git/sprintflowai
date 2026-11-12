@@ -202,7 +202,7 @@ export default function PricingCards({ billingCycle }: PricingCardsProps) {
 
           {/* Action Button */}
           <div className="pt-4 border-t border-line mt-auto relative z-10">
-            <Link href={plan.buttonHref} className="w-full block">
+            <Link href={plan.buttonHref} prefetch={true} className="w-full block">
               <Button
                 size="lg"
                 className={`w-full font-semibold text-xs font-mono rounded-xl py-5 transition-all duration-200 group cursor-pointer ${

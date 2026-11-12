@@ -84,12 +84,22 @@ export default function Footer() {
                 <ul className="space-y-2">
                   {col.links.map((link, lIdx) => (
                     <li key={lIdx}>
-                      <a
-                        href={link.href}
-                        className="text-muted hover:text-text transition-colors block py-0.5"
-                      >
-                        {link.label}
-                      </a>
+                      {link.href.startsWith('/') ? (
+                        <Link
+                          href={link.href}
+                          prefetch={true}
+                          className="text-muted hover:text-text transition-colors block py-0.5 cursor-pointer"
+                        >
+                          {link.label}
+                        </Link>
+                      ) : (
+                        <a
+                          href={link.href}
+                          className="text-muted hover:text-text transition-colors block py-0.5"
+                        >
+                          {link.label}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>

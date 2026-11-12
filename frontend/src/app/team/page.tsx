@@ -351,13 +351,13 @@ export default function TeamPage() {
             We are always excited to connect with engineers, researchers, and partners passionate about the future of AI-driven project management.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/register">
+            <Link href="/register" prefetch={true}>
               <Button size="lg" className="rounded-full px-7 font-mono text-xs">
                 <span>Start Free Trial</span>
                 <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Button>
             </Link>
-            <Link href="/pricing">
+            <Link href="/pricing" prefetch={true}>
               <Button size="lg" variant="outline" className="rounded-full px-7 font-mono text-xs">
                 View Pricing
               </Button>

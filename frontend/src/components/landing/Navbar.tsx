@@ -82,16 +82,17 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Center: Clean Text Navigation */}
+          {/* Center: Clean Text Navigation with Instant Next.js Client Prefetching */}
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((item) => (
-              <a
+              <Link
                 key={item.label}
                 href={item.href}
-                className="px-3.5 py-1.5 text-xs font-medium text-muted hover:text-text rounded-full hover:bg-surface-2 transition-colors"
+                prefetch={true}
+                className="px-3.5 py-1.5 text-xs font-medium text-muted hover:text-text rounded-full hover:bg-surface-2 transition-colors cursor-pointer"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -144,14 +145,15 @@ export default function Navbar() {
           >
             <div className="flex flex-col gap-3">
               {navLinks.map((item) => (
-                <a
+                <Link
                   key={item.label}
                   href={item.href}
+                  prefetch={true}
                   onClick={() => setMobileMenuOpen(false)}
                   className="py-2.5 px-4 rounded-xl text-sm font-medium text-text hover:bg-surface-2 transition-colors"
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
 
               <div className="pt-4 border-t border-line flex flex-col gap-2.5">

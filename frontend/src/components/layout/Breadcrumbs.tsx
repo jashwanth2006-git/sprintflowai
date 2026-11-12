@@ -39,6 +39,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
     >
       <Link
         href="/dashboard"
+        prefetch={true}
         className="hover:text-white flex items-center gap-1 transition-colors text-slate-400 shrink-0"
       >
         <Home className="w-3.5 h-3.5" />
@@ -53,7 +54,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
             {isLast || !item.href ? (
               <span className="text-white font-semibold">{item.label}</span>
             ) : (
-              <Link href={item.href} className="hover:text-white transition-colors">
+              <Link href={item.href} prefetch={true} className="hover:text-white transition-colors">
                 {item.label}
               </Link>
             )}

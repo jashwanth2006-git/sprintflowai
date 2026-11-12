@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { User, Settings, CreditCard, LogOut, Sparkles, LayoutDashboard, Users } from 'lucide-react';
 import { getAccountAvatar } from '@/lib/avatarHelper';
@@ -22,6 +23,14 @@ export default function ProfileMenu() {
   const [userAvatar, setUserAvatar] = useState<string | null>(null);
 
   useEffect(() => {
+    try {
+      router.prefetch('/profile');
+      router.prefetch('/dashboard');
+      router.prefetch('/team');
+      router.prefetch('/pricing');
+      router.prefetch('/dashboard/admin');
+    } catch {}
+
     const syncUser = async () => {
       let currentId = '';
       let currentEmail = '';
@@ -206,30 +215,40 @@ export default function ProfileMenu() {
 
         <DropdownMenuSeparator className="bg-line" />
 
-        <DropdownMenuItem onClick={() => router.push('/profile')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
-          <User className="w-4 h-4 text-signal" />
-          <span className="font-medium">My Profile & Account</span>
-        </DropdownMenuItem>
+        <Link href="/profile" prefetch={true} className="block w-full">
+          <DropdownMenuItem className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+            <User className="w-4 h-4 text-signal" />
+            <span className="font-medium">My Profile & Account</span>
+          </DropdownMenuItem>
+        </Link>
 
-        <DropdownMenuItem onClick={() => router.push('/dashboard')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
-          <LayoutDashboard className="w-4 h-4 text-cyan-400" />
-          <span>Mission Control Dashboard</span>
-        </DropdownMenuItem>
+        <Link href="/dashboard" prefetch={true} className="block w-full">
+          <DropdownMenuItem className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+            <LayoutDashboard className="w-4 h-4 text-cyan-400" />
+            <span>Mission Control Dashboard</span>
+          </DropdownMenuItem>
+        </Link>
 
-        <DropdownMenuItem onClick={() => router.push('/team')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
-          <Users className="w-4 h-4 text-indigo-400" />
-          <span>Team Directory</span>
-        </DropdownMenuItem>
+        <Link href="/team" prefetch={true} className="block w-full">
+          <DropdownMenuItem className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+            <Users className="w-4 h-4 text-indigo-400" />
+            <span>Team Directory</span>
+          </DropdownMenuItem>
+        </Link>
 
-        <DropdownMenuItem onClick={() => router.push('/pricing')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
-          <CreditCard className="w-4 h-4 text-amber-400" />
-          <span>Pricing & Plans</span>
-        </DropdownMenuItem>
+        <Link href="/pricing" prefetch={true} className="block w-full">
+          <DropdownMenuItem className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+            <CreditCard className="w-4 h-4 text-amber-400" />
+            <span>Pricing & Plans</span>
+          </DropdownMenuItem>
+        </Link>
 
-        <DropdownMenuItem onClick={() => router.push('/dashboard/admin')} className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
-          <Settings className="w-4 h-4 text-muted" />
-          <span>Workspace Settings</span>
-        </DropdownMenuItem>
+        <Link href="/dashboard/admin" prefetch={true} className="block w-full">
+          <DropdownMenuItem className="flex items-center gap-2.5 cursor-pointer text-xs py-2 px-2.5 rounded-xl hover:bg-surface-2 hover:text-text transition-colors">
+            <Settings className="w-4 h-4 text-muted" />
+            <span>Workspace Settings</span>
+          </DropdownMenuItem>
+        </Link>
 
         <DropdownMenuSeparator className="bg-line" />
 

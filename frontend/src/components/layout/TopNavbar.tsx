@@ -150,7 +150,7 @@ export function TopNavbar({
         </button>
 
         {/* Brand Logo - Mission Control Solid Lime Mark */}
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+        <Link href="/" prefetch={true} className="flex items-center gap-2.5 group shrink-0">
           <div className="w-7 h-7 rounded-lg bg-signal text-signal-ink flex items-center justify-center font-mono font-black text-xs shadow-sm group-hover:scale-105 transition-transform shrink-0">
             SF
           </div>

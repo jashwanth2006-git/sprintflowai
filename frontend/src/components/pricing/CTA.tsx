@@ -58,7 +58,7 @@ export default function CTA() {
             </p>
 
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/register" className="w-full sm:w-auto">
+              <Link href="/register" prefetch={true} className="w-full sm:w-auto">
                 <Button
                   size="lg"
                   className="w-full sm:w-auto bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white font-medium text-lg px-10 py-7 rounded-xl shadow-2xl shadow-indigo-500/40 hover:scale-105 transition-all duration-300 group"
