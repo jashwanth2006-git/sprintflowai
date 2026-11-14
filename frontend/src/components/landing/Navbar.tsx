@@ -59,12 +59,12 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none">
+      <header className="fixed top-3 sm:top-4 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-none">
         <div
           className={`max-w-6xl xl:max-w-7xl mx-auto rounded-full border transition-all duration-300 pointer-events-auto flex items-center justify-between ${
             scrolled
-              ? 'py-2 px-4 sm:px-6 bg-ink/90 backdrop-blur-xl border-line shadow-2xl shadow-ink/80'
-              : 'py-2.5 px-5 sm:px-7 bg-surface/85 backdrop-blur-lg border-line/80 shadow-lg shadow-black/20'
+              ? 'py-1 px-4 sm:px-6 bg-ink/90 backdrop-blur-xl border-line shadow-2xl shadow-ink/80'
+              : 'py-1.5 px-5 sm:px-7 bg-surface/85 backdrop-blur-lg border-line/80 shadow-lg shadow-black/20'
           }`}
         >
           {/* Left: Official SprintFlow Circuit Logo + Clean Wordmark */}

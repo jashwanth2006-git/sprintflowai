@@ -106,7 +106,7 @@ export function AvatarCropModal({
 
       const img = imageRef.current;
       const canvas = document.createElement('canvas');
-      const size = 512; // High-resolution avatar
+      const size = 1024; // Ultra-HD 1024px avatar canvas for retina clarity
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
@@ -159,7 +159,7 @@ export function AvatarCropModal({
 
       ctx.restore();
 
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.98);
       canvas.toBlob(
         (blob) => {
           if (blob) {
@@ -169,7 +169,7 @@ export function AvatarCropModal({
           }
         },
         'image/jpeg',
-        0.92
+        0.98
       );
     });
   };

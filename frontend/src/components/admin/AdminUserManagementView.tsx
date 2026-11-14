@@ -492,7 +492,9 @@ export function AdminUserManagementView() {
                           alt={u.email}
                           className="w-full h-full object-cover"
                           style={{
-                            imageRendering: '-webkit-optimize-contrast',
+                            imageRendering: 'auto',
+                            WebkitBackfaceVisibility: 'hidden',
+                            transform: 'translateZ(0)',
                           }}
                           onError={(e) => {
                             (e.currentTarget as HTMLImageElement).src = '/default-avatar.png';

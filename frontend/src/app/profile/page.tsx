@@ -383,14 +383,15 @@ export default function ProfilePage() {
             <div className="flex flex-col sm:flex-row sm:items-center gap-6">
               {/* Avatar with Upload trigger (Perfect Circle) */}
               <div className="relative group shrink-0">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-line bg-surface-2 flex items-center justify-center ring-4 ring-surface-2 shadow-2xl relative">
+                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-2 border-line bg-surface-2 flex items-center justify-center ring-4 ring-surface-2 shadow-2xl relative">
                   <img
                     src={user.avatar || getAccountAvatar(user.email, user.name)}
                     alt={user.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover scale-110"
                     style={{
-                      imageRendering: '-webkit-optimize-contrast',
-                      filter: 'contrast(1.05) brightness(1.02) saturate(1.04)',
+                      objectPosition: 'center 18%',
+                      imageRendering: 'auto',
+                      WebkitBackfaceVisibility: 'hidden',
                       transform: 'translateZ(0)',
                     }}
                     onError={(e) => {

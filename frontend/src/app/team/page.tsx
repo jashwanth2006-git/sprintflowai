@@ -12,20 +12,22 @@ import {
   GraduationCap,
   Building2,
   Award,
-  X,
-  Maximize2,
-  ZoomIn,
-  ZoomOut,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink
+  Globe,
+  Mail
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+
+export interface TeamSocialLinks {
+  linkedin?: string;
+  github?: string;
+  portfolio?: string;
+  email?: string;
+}
 
 export interface TeamMember {
   id: string;
@@ -35,6 +37,139 @@ export interface TeamMember {
   image?: string;
   initials: string;
   imagePosition?: string;
+  socials?: TeamSocialLinks;
+}
+
+// Brand SVG Icons for crisp high-resolution rendering
+function GithubIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+      />
+    </svg>
+  );
+}
+
+function LinkedinIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+    </svg>
+  );
+}
+
+// Reusable social links bar that displays only icons for provided links
+function SocialLinksBar({
+  socials,
+  memberName,
+  variant = 'card',
+}: {
+  socials?: TeamSocialLinks;
+  memberName: string;
+  variant?: 'card' | 'guide';
+}) {
+  if (!socials) return null;
+
+  const hasAny = Boolean(
+    socials.github || socials.linkedin || socials.portfolio || socials.email
+  );
+  if (!hasAny) return null;
+
+  const getPortfolioUrl = (url?: string) => {
+    if (!url) return '';
+    return url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`;
+  };
+
+  const getEmailUrl = (email?: string) => {
+    if (!email) return '';
+    return email.startsWith('mailto:') ? email : `mailto:${email}`;
+  };
+
+  const isGuide = variant === 'guide';
+
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className={`flex items-center gap-1.5 ${
+        isGuide
+          ? 'pt-2 flex-wrap justify-center md:justify-start'
+          : 'pt-3 mt-3 border-t border-line/60 w-full justify-center'
+      }`}
+    >
+      {/* GitHub */}
+      {socials.github && (
+        <a
+          href={socials.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`${memberName}'s GitHub`}
+          className={`rounded-xl border transition-all duration-200 flex items-center justify-center text-muted hover:text-white hover:bg-white/10 hover:border-signal/50 hover:scale-105 active:scale-95 shadow-sm ${
+            isGuide
+              ? 'px-3 py-1.5 bg-surface-2 border-line text-xs gap-1.5'
+              : 'w-8 h-8 bg-surface-2 border-line'
+          }`}
+        >
+          <GithubIcon className="w-3.5 h-3.5" />
+          {isGuide && <span className="font-mono text-[11px]">GitHub</span>}
+        </a>
+      )}
+
+      {/* LinkedIn */}
+      {socials.linkedin && (
+        <a
+          href={socials.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`${memberName}'s LinkedIn`}
+          className={`rounded-xl border transition-all duration-200 flex items-center justify-center text-muted hover:text-[#0077b5] hover:bg-[#0077b5]/15 hover:border-[#0077b5]/50 hover:scale-105 active:scale-95 shadow-sm ${
+            isGuide
+              ? 'px-3 py-1.5 bg-surface-2 border-line text-xs gap-1.5'
+              : 'w-8 h-8 bg-surface-2 border-line'
+          }`}
+        >
+          <LinkedinIcon className="w-3.5 h-3.5" />
+          {isGuide && <span className="font-mono text-[11px]">LinkedIn</span>}
+        </a>
+      )}
+
+      {/* Portfolio / Personal Website */}
+      {socials.portfolio && (
+        <a
+          href={getPortfolioUrl(socials.portfolio)}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`${memberName}'s Portfolio Website`}
+          className={`rounded-xl border transition-all duration-200 flex items-center justify-center text-muted hover:text-signal hover:bg-signal/15 hover:border-signal/50 hover:scale-105 active:scale-95 shadow-sm ${
+            isGuide
+              ? 'px-3 py-1.5 bg-surface-2 border-line text-xs gap-1.5'
+              : 'w-8 h-8 bg-surface-2 border-line'
+          }`}
+        >
+          <Globe className="w-3.5 h-3.5" />
+          {isGuide && <span className="font-mono text-[11px]">Portfolio</span>}
+        </a>
+      )}
+
+      {/* Email */}
+      {socials.email && (
+        <a
+          href={getEmailUrl(socials.email)}
+          title={`Email ${memberName}`}
+          className={`rounded-xl border transition-all duration-200 flex items-center justify-center text-muted hover:text-warn hover:bg-warn/15 hover:border-warn/50 hover:scale-105 active:scale-95 shadow-sm ${
+            isGuide
+              ? 'px-3 py-1.5 bg-surface-2 border-line text-xs gap-1.5'
+              : 'w-8 h-8 bg-surface-2 border-line'
+          }`}
+        >
+          <Mail className="w-3.5 h-3.5" />
+          {isGuide && <span className="font-mono text-[11px]">Email</span>}
+        </a>
+      )}
+    </div>
+  );
 }
 
 // Distinguished Project Guide
@@ -44,7 +179,11 @@ const GUIDE_MEMBER: TeamMember = {
   role: 'Project Guide & Assistant Professor',
   isGuide: true,
   initials: 'CJ',
-  image: '', // Placeholder for guide image
+  image: '/team/jyothi.jpg',
+  imagePosition: 'center 20%',
+  socials: {
+    email: 'jyoha1989@gmail.com',
+  },
 };
 
 // 4 Core Student Engineers & Researchers
@@ -56,6 +195,9 @@ const CORE_TEAM_MEMBERS: TeamMember[] = [
     initials: 'KD',
     image: '/team/deepshika.jpg',
     imagePosition: 'center top',
+    socials: {
+      email: 'deepshikakalathingal@gmail.com',
+    },
   },
   {
     id: 'member-jashwanth',
@@ -64,6 +206,12 @@ const CORE_TEAM_MEMBERS: TeamMember[] = [
     initials: 'JR',
     image: '/team/jashwanth.jpg',
     imagePosition: 'center top',
+    socials: {
+      email: 'jashwanthreddybeeravolu@gmail.com',
+      portfolio: 'https://jashwanthreddy.online',
+      github: 'https://github.com/jashwanth2006-git',
+      linkedin: 'https://www.linkedin.com/in/beeravolujashwanthreddy/',
+    },
   },
   {
     id: 'member-tejaswini',
@@ -72,6 +220,9 @@ const CORE_TEAM_MEMBERS: TeamMember[] = [
     initials: 'GT',
     image: '/team/tejaswini.jpg',
     imagePosition: 'center 20%',
+    socials: {
+      email: 'tejaswinigundela2005@gmail.com',
+    },
   },
   {
     id: 'member-kalyani',
@@ -80,64 +231,15 @@ const CORE_TEAM_MEMBERS: TeamMember[] = [
     initials: 'AK',
     image: '/team/kalyani.jpg',
     imagePosition: 'center 38%',
+    socials: {
+      email: 'kalyanivamadepally@gmail.com',
+    },
   },
 ];
 
+const ALL_TEAM_MEMBERS: TeamMember[] = [GUIDE_MEMBER, ...CORE_TEAM_MEMBERS];
+
 export default function TeamPage() {
-  // Lightbox Modal state for clicking on member photos
-  const [activePhotoMember, setActivePhotoMember] = React.useState<TeamMember | null>(null);
-  const [isZoomed, setIsZoomed] = React.useState<boolean>(false);
-
-  // Active index for carousel in lightbox
-  const activeIndex = React.useMemo(() => {
-    if (!activePhotoMember) return -1;
-    return CORE_TEAM_MEMBERS.findIndex((m) => m.id === activePhotoMember.id);
-  }, [activePhotoMember]);
-
-  // Navigate lightbox prev/next
-  const handlePrev = React.useCallback(() => {
-    if (activeIndex <= 0) {
-      setActivePhotoMember(CORE_TEAM_MEMBERS[CORE_TEAM_MEMBERS.length - 1]);
-    } else {
-      setActivePhotoMember(CORE_TEAM_MEMBERS[activeIndex - 1]);
-    }
-    setIsZoomed(false);
-  }, [activeIndex]);
-
-  const handleNext = React.useCallback(() => {
-    if (activeIndex >= CORE_TEAM_MEMBERS.length - 1) {
-      setActivePhotoMember(CORE_TEAM_MEMBERS[0]);
-    } else {
-      setActivePhotoMember(CORE_TEAM_MEMBERS[activeIndex + 1]);
-    }
-    setIsZoomed(false);
-  }, [activeIndex]);
-
-  // Keyboard navigation & lock scroll
-  React.useEffect(() => {
-    if (!activePhotoMember) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActivePhotoMember(null);
-        setIsZoomed(false);
-      } else if (e.key === 'ArrowLeft') {
-        handlePrev();
-      } else if (e.key === 'ArrowRight') {
-        handleNext();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [activePhotoMember, handlePrev, handleNext]);
-
   return (
     <div className="relative min-h-screen bg-ink text-text selection:bg-signal selection:text-signal-ink overflow-x-hidden font-sans">
       
@@ -178,23 +280,69 @@ export default function TeamPage() {
           </div>
         </div>
 
-        {/* Project Guide Spotlight Banner */}
-        <div className="mb-14 max-w-4xl mx-auto rounded-2xl p-6 sm:p-7 bg-surface border border-warn/30 shadow-xl relative overflow-hidden flex flex-col sm:flex-row items-center gap-6">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-warn/10 border border-warn/30 text-warn flex flex-col items-center justify-center shrink-0 shadow-lg">
-            <span className="text-2xl font-bold font-mono">CJ</span>
-            <span className="text-[9px] font-mono uppercase tracking-wider text-warn/80 mt-1">Guide</span>
+        {/* Project Guide Spotlight Banner with Full-Size Photo (Same Scale as Team Members) */}
+        <div className="mb-16 max-w-4xl mx-auto rounded-3xl p-6 sm:p-8 bg-surface border-2 border-warn/35 shadow-2xl shadow-warn/5 relative overflow-hidden flex flex-col md:flex-row items-center gap-7 sm:gap-8">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-warn/5 rounded-full blur-3xl pointer-events-none -z-0" />
+
+          {/* Large Square Photo Frame - Exact Same Scale as Team Cards */}
+          <div className="w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72 aspect-square rounded-2xl overflow-hidden border-2 border-warn/40 shrink-0 shadow-2xl relative select-none bg-surface-2">
+            {GUIDE_MEMBER.image ? (
+              <img
+                src={GUIDE_MEMBER.image}
+                alt={GUIDE_MEMBER.name}
+                className="w-full h-full object-cover"
+                style={{
+                  objectPosition: GUIDE_MEMBER.imagePosition || 'center 20%',
+                  imageRendering: 'auto',
+                  WebkitBackfaceVisibility: 'hidden',
+                  transform: 'translateZ(0)',
+                }}
+                loading="eager"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-warn bg-warn/10">
+                <span className="text-4xl font-bold font-mono text-warn">CJ</span>
+                <span className="text-xs font-mono uppercase tracking-wider text-warn/80 mt-2">Guide</span>
+              </div>
+            )}
           </div>
-          <div className="text-center sm:text-left flex-1 space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-warn/10 text-warn border border-warn/25 text-[11px] font-mono">
-              <Award className="w-3.5 h-3.5" />
-              <span>Project Mentorship & Guidance</span>
+
+          {/* Guide Credentials & Academic Details */}
+          <div className="text-center md:text-left flex-1 space-y-3 z-10">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-warn/10 text-warn border border-warn/30 text-xs font-mono font-semibold">
+              <Award className="w-4 h-4 text-warn" />
+              <span>Project Guide & Academic Mentor</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-text">
+
+            <h3 className="text-2xl sm:text-3xl font-bold text-text tracking-tight">
               Assistant Professor CH. JYOTHI
             </h3>
-            <p className="text-xs sm:text-sm text-muted">
-              Department of Computer Science and Engineering (AI&ML), AVN Institute of Engineering and Technology, Hyderabad.
+
+            <p className="text-sm text-text/90 font-medium">
+              Department of Computer Science and Engineering (AI&ML)
             </p>
+
+            <p className="text-xs sm:text-sm text-muted leading-relaxed">
+              AVN Institute of Engineering and Technology, Hyderabad, Telangana, India.
+            </p>
+
+            {/* Mentorship Focus Highlights */}
+            <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <span className="px-2.5 py-1 rounded-lg bg-surface-2 border border-line text-[11px] font-mono text-muted">
+                System Architecture
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-surface-2 border border-line text-[11px] font-mono text-muted">
+                AI Agent Orchestration
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-surface-2 border border-line text-[11px] font-mono text-muted">
+                Quality Assurance Research
+              </span>
+            </div>
+
+            {/* Guide Social Links if available */}
+            {GUIDE_MEMBER.socials && Object.values(GUIDE_MEMBER.socials).some(Boolean) && (
+              <SocialLinksBar socials={GUIDE_MEMBER.socials} memberName={GUIDE_MEMBER.name} variant="guide" />
+            )}
           </div>
         </div>
 
@@ -202,7 +350,7 @@ export default function TeamPage() {
         <div className="flex items-center justify-between mb-8 pb-3 border-b border-line">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-text">Core Engineering & Research Team</h2>
-            <p className="text-xs text-muted font-mono mt-0.5">Click any member photo to view full high-definition portrait</p>
+            <p className="text-xs text-muted font-mono mt-0.5">Core student engineers & researchers behind SprintFlow AI</p>
           </div>
           <span className="text-xs font-mono px-3 py-1 rounded-full bg-surface-2 border border-line text-signal">
             4 Engineers
@@ -217,49 +365,33 @@ export default function TeamPage() {
             return (
               <div
                 key={member.id}
-                onClick={() => member.image && setActivePhotoMember(member)}
-                className={`group relative rounded-2xl p-5 border transition-all duration-300 flex flex-col items-center text-center bg-surface cursor-pointer select-none hover:-translate-y-1 ${
+                className={`group relative rounded-2xl p-5 border transition-all duration-300 flex flex-col items-center text-center bg-surface select-none hover:-translate-y-1 ${
                   isTeamLead
                     ? 'border-signal/40 hover:border-signal hover:shadow-[0_0_30px_rgba(210,255,0,0.12)]'
                     : 'border-line hover:border-signal/50 hover:shadow-[0_0_25px_rgba(255,255,255,0.06)]'
                 }`}
               >
-                {/* 1. Member Avatar / Photo Frame with Display-Time Enhancement */}
+                {/* 1. Member Avatar / Photo Frame */}
                 <div
                   className={`relative w-full aspect-square mb-5 rounded-2xl overflow-hidden border flex items-center justify-center bg-surface-2 ring-1 ring-white/10 shadow-lg ${
                     isTeamLead
-                      ? 'border-signal/40 group-hover:border-signal'
-                      : 'border-line group-hover:border-signal/40'
+                      ? 'border-signal/40'
+                      : 'border-line'
                   }`}
                 >
                   {member.image ? (
-                    <>
-                      {/* Enhanced Image with Display-Time Clarity & Denoising Filters */}
-                      <img
-                        src={member.image}
-                        alt={member.name}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        style={{
-                          objectPosition: member.imagePosition || 'center top',
-                          imageRendering: '-webkit-optimize-contrast',
-                          filter: 'contrast(1.05) brightness(1.02) saturate(1.05)',
-                          backfaceVisibility: 'hidden',
-                          transform: 'translateZ(0)',
-                        }}
-                        loading="eager"
-                      />
-
-                      {/* Smooth dark vignette / bottom soften gradient */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-surface/80 via-transparent to-transparent pointer-events-none opacity-60 group-hover:opacity-30 transition-opacity duration-300" />
-
-                      {/* Sleek "Click to view full photo" hover overlay */}
-                      <div className="absolute inset-0 bg-ink/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none backdrop-blur-[2px]">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface/90 border border-signal/50 text-signal text-xs font-mono font-medium shadow-2xl backdrop-blur-md transform translate-y-2 group-hover:translate-y-0 transition-transform duration-200">
-                          <Maximize2 className="w-3.5 h-3.5" />
-                          <span>View Full Photo</span>
-                        </span>
-                      </div>
-                    </>
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      className="w-full h-full object-cover"
+                      style={{
+                        objectPosition: member.imagePosition || 'center top',
+                        imageRendering: 'auto',
+                        WebkitBackfaceVisibility: 'hidden',
+                        transform: 'translateZ(0)',
+                      }}
+                      loading="eager"
+                    />
                   ) : (
                     <div className="flex flex-col items-center justify-center gap-2 text-center p-3">
                       <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-bold font-mono shadow-md bg-surface text-text border border-line">
@@ -289,6 +421,9 @@ export default function TeamPage() {
                     {member.role}
                   </span>
                 </div>
+
+                {/* 4. Social Links (Rendered only if member has socials) */}
+                <SocialLinksBar socials={member.socials} memberName={member.name} variant="card" />
 
               </div>
             );
@@ -366,156 +501,6 @@ export default function TeamPage() {
         </div>
 
       </main>
-
-      {/* Interactive Full-Image Lightbox Modal */}
-      <AnimatePresence>
-        {activePhotoMember && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-2xl flex flex-col justify-between items-center p-4 sm:p-6 md:p-8 select-none"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                setActivePhotoMember(null);
-                setIsZoomed(false);
-              }
-            }}
-          >
-            {/* Top Bar: Member Info & Controls */}
-            <div className="w-full max-w-5xl flex items-center justify-between z-10 py-2 border-b border-white/10 pb-4">
-              <div className="flex items-center gap-3">
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-medium border ${
-                    activePhotoMember.role === 'Team Lead'
-                      ? 'bg-signal/15 text-signal border-signal/40'
-                      : 'bg-surface-2 text-text border-line'
-                  }`}
-                >
-                  {activePhotoMember.role}
-                </span>
-                <h2 className="text-base sm:text-lg font-bold text-text tracking-tight">
-                  {activePhotoMember.name}
-                </h2>
-                <span className="hidden sm:inline-block font-mono text-xs text-muted">
-                  ({activeIndex + 1} of {CORE_TEAM_MEMBERS.length})
-                </span>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2">
-                {/* Zoom Toggle */}
-                <button
-                  type="button"
-                  onClick={() => setIsZoomed(!isZoomed)}
-                  className={`p-2 rounded-xl border transition-colors ${
-                    isZoomed
-                      ? 'bg-signal/20 text-signal border-signal/50'
-                      : 'bg-surface border-line text-muted hover:text-text hover:bg-surface-2'
-                  }`}
-                  title={isZoomed ? 'Zoom Out' : 'Zoom In'}
-                >
-                  {isZoomed ? <ZoomOut className="w-4 h-4" /> : <ZoomIn className="w-4 h-4" />}
-                </button>
-
-                {/* Open Original in New Tab */}
-                {activePhotoMember.image && (
-                  <a
-                    href={activePhotoMember.image}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="p-2 rounded-xl bg-surface border border-line text-muted hover:text-text hover:bg-surface-2 transition-colors"
-                    title="Open original resolution image"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                )}
-
-                {/* Close Button */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActivePhotoMember(null);
-                    setIsZoomed(false);
-                  }}
-                  className="p-2 rounded-xl bg-surface border border-line text-muted hover:text-text hover:border-signal/50 hover:text-signal transition-colors ml-2"
-                  title="Close (Esc)"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Central Stage: Full Uncropped Image Viewport */}
-            <div className="relative w-full max-w-5xl flex-1 flex items-center justify-center my-4 overflow-hidden">
-              {/* Previous Member Button */}
-              <button
-                type="button"
-                onClick={handlePrev}
-                className="absolute left-2 sm:left-4 z-20 p-2.5 sm:p-3 rounded-full bg-surface/80 border border-line text-text hover:border-signal hover:text-signal shadow-2xl backdrop-blur-md transition-all hover:scale-110"
-                title="Previous Member (← Arrow)"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-
-              {/* Full Uncropped High-Definition Photo Container */}
-              <motion.div
-                key={activePhotoMember.id}
-                initial={{ scale: 0.94, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.94, opacity: 0 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="relative max-h-[72vh] max-w-full flex items-center justify-center"
-              >
-                {activePhotoMember.image ? (
-                  <img
-                    src={activePhotoMember.image}
-                    alt={activePhotoMember.name}
-                    className={`max-h-[72vh] max-w-full w-auto object-contain rounded-2xl border border-line shadow-2xl transition-transform duration-300 ${
-                      isZoomed ? 'scale-125 cursor-zoom-out' : 'cursor-zoom-in'
-                    }`}
-                    style={{
-                      imageRendering: '-webkit-optimize-contrast',
-                      filter: 'contrast(1.05) brightness(1.02) saturate(1.05)',
-                    }}
-                    onClick={() => setIsZoomed(!isZoomed)}
-                  />
-                ) : (
-                  <div className="w-64 h-64 rounded-2xl bg-surface border border-line flex flex-col items-center justify-center">
-                    <span className="text-4xl font-bold font-mono text-signal">
-                      {activePhotoMember.initials}
-                    </span>
-                    <span className="text-xs text-muted font-mono mt-2">
-                      {activePhotoMember.name}
-                    </span>
-                  </div>
-                )}
-              </motion.div>
-
-              {/* Next Member Button */}
-              <button
-                type="button"
-                onClick={handleNext}
-                className="absolute right-2 sm:right-4 z-20 p-2.5 sm:p-3 rounded-full bg-surface/80 border border-line text-text hover:border-signal hover:text-signal shadow-2xl backdrop-blur-md transition-all hover:scale-110"
-                title="Next Member (→ Arrow)"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Bottom Bar: Affiliation & Keyboard Shortcuts */}
-            <div className="w-full max-w-5xl flex flex-col sm:flex-row items-center justify-between text-xs text-muted font-mono py-2 border-t border-white/10 pt-3 gap-2 text-center sm:text-left">
-              <span>
-                AVN Institute of Engineering & Technology • CSE (AI&ML) Major Project
-              </span>
-              <span className="text-[11px] text-muted/80">
-                Press <kbd className="px-1.5 py-0.5 rounded bg-surface border border-line text-text">Esc</kbd> to close • <kbd className="px-1.5 py-0.5 rounded bg-surface border border-line text-text">←</kbd> <kbd className="px-1.5 py-0.5 rounded bg-surface border border-line text-text">→</kbd> to browse
-              </span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Site Footer */}
       <Footer />

@@ -153,15 +153,17 @@ export default function ProfileMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center rounded-full p-0.5 border border-line hover:border-signal/50 transition-all focus:outline-none group cursor-pointer bg-surface">
-        <div className="relative w-8 h-8 rounded-full overflow-hidden flex items-center justify-center ring-2 ring-signal/30 group-hover:ring-signal/80 transition-all bg-surface-2">
+      <DropdownMenuTrigger className="flex items-center rounded-full p-0.5 border border-line/80 hover:border-signal/60 transition-all focus:outline-none group cursor-pointer bg-surface shadow-sm hover:shadow-[0_0_14px_rgba(210,255,0,0.25)]">
+        <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden flex items-center justify-center ring-2 ring-signal/40 group-hover:ring-signal transition-all bg-surface-2 shadow-inner">
           <img
             src={effectiveAvatar}
             alt={userName}
-            className="object-cover w-full h-full"
+            className="w-full h-full object-cover scale-110 transition-transform duration-300 group-hover:scale-120"
             style={{
-              imageRendering: '-webkit-optimize-contrast',
-              filter: 'contrast(1.04) brightness(1.02) saturate(1.04)',
+              objectPosition: 'center 18%',
+              imageRendering: 'auto',
+              WebkitBackfaceVisibility: 'hidden',
+              transform: 'translateZ(0)',
             }}
             onError={(e) => {
               const fallback = getAccountAvatar(userEmail, userName);
@@ -171,21 +173,23 @@ export default function ProfileMenu() {
               }
             }}
           />
-          <span className="absolute bottom-0 right-0 w-2 h-2 bg-ok border border-ink rounded-full" />
+          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-ok border-2 border-surface rounded-full shadow-sm" />
         </div>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-64 border border-line bg-surface/95 backdrop-blur-2xl text-text p-2 shadow-2xl z-50 rounded-2xl">
+      <DropdownMenuContent align="end" className="w-68 border border-line bg-surface/95 backdrop-blur-2xl text-text p-2.5 shadow-2xl z-50 rounded-2xl">
         <DropdownMenuLabel className="p-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-signal/20 border border-signal/40 flex items-center justify-center font-mono font-bold text-xs text-signal shrink-0 overflow-hidden">
+          <div className="flex items-center gap-3">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-signal/20 border-2 border-signal/40 flex items-center justify-center font-mono font-bold text-sm text-signal shrink-0 overflow-hidden shadow-md">
               <img
                 src={effectiveAvatar}
                 alt={userName}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover scale-110"
                 style={{
-                  imageRendering: '-webkit-optimize-contrast',
-                  filter: 'contrast(1.04) brightness(1.02) saturate(1.04)',
+                  objectPosition: 'center 18%',
+                  imageRendering: 'auto',
+                  WebkitBackfaceVisibility: 'hidden',
+                  transform: 'translateZ(0)',
                 }}
                 onError={(e) => {
                   const fallback = getAccountAvatar(userEmail, userName);

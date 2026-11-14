@@ -92,8 +92,9 @@ export function Avatar({
             unoptimized
             className="object-cover object-top"
             style={{
-              imageRendering: '-webkit-optimize-contrast',
-              filter: 'contrast(1.05) brightness(1.02) saturate(1.04)',
+              imageRendering: 'auto',
+              filter: 'contrast(1.02) saturate(1.02)',
+              WebkitBackfaceVisibility: 'hidden',
               transform: 'translateZ(0)',
             }}
             onError={() => setImageError(true)}
